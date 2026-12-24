@@ -6,12 +6,8 @@
   <title>TaskMintra — Micro-Task & Creator Engagement Marketplace</title>
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#0284c7" />
-  <script>
-    // Require Sign In before accessing the dashboard
-    if (!localStorage.getItem("ivip_current_user")) {
-      window.location.replace("auth.html");
-    }
-  </script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase-config.js"></script>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -410,6 +406,11 @@
   <script>
     const FEE_RATE = 0.25;
     const FEATURED_FEE = 199;
+    function esc(val) {
+      return String(val ?? "").replace(/[&<>"']/g, ch => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[ch]));
+    }
     const state = {
       avail: 145,
       pending: 0,
@@ -497,8 +498,8 @@
           <div class="task-meta">
             <div class="task-title">
               ${t.featured ? '<span class="pill featured">★ FEATURED</span>' : ''}
-              <span class="pill">${t.type}</span>
-              ${t.title}
+              <span class="pill">${esc(t.type)}</span>
+              ${esc(t.title)}
             </div>
             <div style="margin-top:6px;">
               <span style="display:inline-block; padding:4px 10px; border-radius:8px; background:#e0f2fe; border:1px solid #7dd3fc; color:#0369a1; font-size:0.8rem; font-weight:800;">
@@ -520,7 +521,7 @@
         return `
           <div style="margin-bottom:12px;">
             <div style="display:flex; justify-content:space-between; font-size:0.82rem; margin-bottom:3px;">
-              <span>${t.featured ? '★ ' : ''}${t.title}</span>
+              <span>${t.featured ? '★ ' : ''}${esc(t.title)}</span>
               <strong>${done}/${t.total}</strong>
             </div>
             <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
@@ -540,9 +541,9 @@
           <div class="task-meta">
             <div class="task-title">
               <span class="pill ${h.status === 'approved' ? 'green' : h.status === 'rejected' ? 'red' : 'amber'}">${h.status.toUpperCase()}</span>
-              ${h.taskTitle}
+              ${esc(h.taskTitle)}
             </div>
-            <div class="task-sub">Proof: ${h.proof} • Reward: ₹${h.reward} ${h.status === 'pending' ? '• Auto-approves in 23h 59m' : ''}</div>
+            <div class="task-sub">Proof: ${esc(h.proof)} • Reward: ₹${h.reward} ${h.status === 'pending' ? '• Auto-approves in 23h 59m' : ''}</div>
           </div>
           ${h.status === 'rejected' && !h.appealed ? `<button class="btn btn-amber" onclick="openDispute(${h.id})">Raise Dispute</button>` : ''}
           ${h.appealed ? `<span class="pill amber">Appeal Open</span>` : ''}
@@ -560,9 +561,9 @@
             <div class="task-meta">
               <div class="task-title">
                 <span class="pill ${s.duplicate ? 'red' : 'green'}">${s.duplicate ? '⚠ DUPLICATE FLAG' : 'AI SAFE'}</span>
-                ${s.taskTitle}
+                ${esc(s.taskTitle)}
               </div>
-              <div class="task-sub">User: ${s.user} • Proof: ${s.proof} • Payout: ₹${s.reward}</div>
+              <div class="task-sub">User: ${esc(s.user)} • Proof: ${esc(s.proof)} • Payout: ₹${s.reward}</div>
             </div>
             <div style="display:flex; gap:7px;">
               <button class="btn btn-green" onclick="reviewSub(${s.id}, true)">Approve</button>
@@ -577,8 +578,8 @@
         : state.disputes.map(d => `
           <div class="task-item">
             <div class="task-meta">
-              <div class="task-title"><span class="pill amber">APPEAL</span>${d.taskTitle}</div>
-              <div class="task-sub">User: ${d.user} • Proof: ${d.proof} • Payout: ₹${d.reward}</div>
+              <div class="task-title"><span class="pill amber">APPEAL</span>${esc(d.taskTitle)}</div>
+              <div class="task-sub">User: ${esc(d.user)} • Proof: ${esc(d.proof)} • Payout: ₹${d.reward}</div>
             </div>
             <div style="display:flex; gap:7px;">
               <button class="btn btn-green" onclick="resolveDispute(${d.id}, true)">Re-Approve</button>
@@ -587,7 +588,7 @@
           </div>
         `).join("");
 
-      document.getElementById("telegramLog").innerHTML = state.alerts.slice(0, 8).map(a => `<div class="alert-item">${a}</div>`).join("");
+      document.getElementById("telegramLog").innerHTML = state.alerts.slice(0, 8).map(a => `<div class="alert-item">${esc(a)}</div>`).join("");
     }
 
     function updateCostPreview() {
@@ -834,22 +835,27 @@
 
     ["campReward", "campQty", "campFeatured"].forEach(id => document.getElementById(id).addEventListener("input", updateCostPreview));
 
-    function renderAuthHeader() {
+    const sb = window.createTaskMintraClient();
+
+    async function initAuthHeader() {
+      const { data } = await sb.auth.getSession();
+      if (!data || !data.session) {
+        window.location.replace("auth.html");
+        return;
+      }
+      const user = data.session.user;
+      const displayName = (user.user_metadata && user.user_metadata.full_name) || user.email || "User";
       const area = document.getElementById("authArea");
-      if (!area) return;
-      const raw = localStorage.getItem("ivip_current_user");
-      if (!raw) return;
-      try {
-        const u = JSON.parse(raw);
+      if (area) {
         area.innerHTML = `
-          <span class="pill cyan" style="margin:0; padding:6px 10px;">${u.name}</span>
+          <span class="pill cyan" style="margin:0; padding:6px 10px;">${esc(displayName)}</span>
           <button class="btn btn-ghost" id="logoutBtn">Logout</button>
         `;
-        document.getElementById("logoutBtn").addEventListener("click", () => {
-          localStorage.removeItem("ivip_current_user");
-          window.location.reload();
+        document.getElementById("logoutBtn").addEventListener("click", async () => {
+          await sb.auth.signOut();
+          window.location.replace("auth.html");
         });
-      } catch {}
+      }
     }
 
     // Telegram Mini App auto-init (safe no-op in normal browsers)
@@ -858,7 +864,7 @@
       window.Telegram.WebApp.expand();
     }
 
-    renderAuthHeader();
+    initAuthHeader();
     updateStats(); renderStreak(); renderTasks(); renderHistory(); renderAdmin(); updateCostPreview();
   </script>
 </body>

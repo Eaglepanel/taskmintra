@@ -7,11 +7,32 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase-config.js"></script>
   <script>
-    // Require signed-in session (production enforces role='admin' via Supabase RLS)
-    if (!localStorage.getItem("ivip_current_user")) {
-      window.location.replace("auth.html");
-    }
+    // Enforce Supabase Auth + role='admin' before showing Admin Panel
+    document.addEventListener("DOMContentLoaded", async () => {
+      const sb = window.createTaskMintraClient();
+      const { data } = await sb.auth.getSession();
+      if (!data || !data.session) {
+        window.location.replace("auth.html");
+        return;
+      }
+      const { data: profile } = await sb
+        .from("profiles")
+        .select("role")
+        .eq("id", data.session.user.id)
+        .single();
+      if (!profile || profile.role !== "admin") {
+        alert("Access denied: Admin role required.");
+        window.location.replace("dashboard.html");
+        return;
+      }
+      document.getElementById("logoutBtn").addEventListener("click", async () => {
+        await sb.auth.signOut();
+        window.location.replace("auth.html");
+      });
+    });
   </script>
   <style>
     :root {
@@ -137,11 +158,6 @@
       </div>
     </div>
   </div>
-  <script>
-    document.getElementById("logoutBtn").addEventListener("click", () => {
-      localStorage.removeItem("ivip_current_user");
-      window.location.href = "auth.html";
-    });
-  </script>
+  <!-- Logout handled by Supabase auth guard above -->
 </body>
 </html>
