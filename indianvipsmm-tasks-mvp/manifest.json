@@ -1,0 +1,10 @@
+{
+  "name": "TaskMintra — Micro-Task & Creator Marketplace",
+  "short_name": "TaskMintra",
+  "description": "Complete verified tasks & earn via UPI, or launch real-user campaigns on taskmintra.in",
+  "start_url": "/index.html",
+  "display": "standalone",
+  "background_color": "#f4f7fb",
+  "theme_color": "#0284c7",
+  "orientation": "portrait"
+}

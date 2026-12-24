@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sign In / Sign Up | TaskMintra</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --surface: #ffffff;
+      --border: #e2e8f0;
+      --accent: #0284c7;
+      --accent-2: #4f46e5;
+      --green: #16a34a;
+      --amber: #d97706;
+      --red: #dc2626;
+      --text: #0f172a;
+      --muted: #64748b;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background:
+        radial-gradient(circle at 12% 10%, rgba(56, 189, 248, 0.16), transparent 38%),
+        radial-gradient(circle at 88% 88%, rgba(99, 102, 241, 0.15), transparent 42%),
+        var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+    }
+    .brand {
+      display: inline-flex; align-items: center; gap: 10px;
+      font-weight: 800; font-size: 1.15rem; color: var(--text);
+      text-decoration: none; margin-bottom: 16px;
+    }
+    .dot {
+      width: 12px; height: 12px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      box-shadow: 0 0 10px rgba(2,132,199,0.45);
+    }
+    .sec-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 4px 11px; border-radius: 999px; margin-bottom: 14px;
+      background: #dcfce7; border: 1px solid #86efac; color: #166534;
+      font-size: 0.74rem; font-weight: 700;
+    }
+    .card {
+      width: 100%; max-width: 450px; background: var(--surface);
+      border: 1px solid var(--border); border-radius: 20px;
+      padding: 24px; box-shadow: 0 12px 32px rgba(15,23,42,0.06);
+    }
+    .tabs {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
+      background: #e2e8f0; padding: 4px; border-radius: 12px; margin-bottom: 18px;
+    }
+    .tab-btn {
+      padding: 9px; border: none; border-radius: 9px;
+      background: transparent; color: #475569; font-weight: 700;
+      font-size: 0.88rem; cursor: pointer; font-family: inherit;
+    }
+    .tab-btn.active {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #ffffff;
+    }
+    label { display: block; font-size: 0.78rem; color: #334155; font-weight: 600; margin-bottom: 5px; }
+    .input-wrap { position: relative; margin-bottom: 12px; }
+    input, select {
+      width: 100%; padding: 11px 12px; border-radius: 10px; border: 1px solid #cbd5e1;
+      background: #f8fafc; color: var(--text); font-family: inherit; font-size: 0.9rem;
+      outline: none; margin-bottom: 12px;
+    }
+    .input-wrap input { margin-bottom: 0; padding-right: 44px; }
+    input:focus, select:focus { border-color: var(--accent); background: #ffffff; }
+    .eye-btn {
+      position: absolute; right: 10px; top: 50%; transform: translateY(-50%);
+      border: none; background: transparent; cursor: pointer; font-size: 0.8rem;
+      color: var(--muted); font-weight: 600;
+    }
+    .strength-bar { height: 6px; border-radius: 999px; background: #e2e8f0; overflow: hidden; margin: 6px 0 4px; }
+    .strength-fill { height: 100%; width: 0%; transition: width 0.2s ease, background 0.2s ease; }
+    .strength-text { font-size: 0.74rem; color: var(--muted); margin-bottom: 10px; }
+    .check-row {
+      display: flex; align-items: flex-start; gap: 8px; font-size: 0.78rem;
+      color: #475569; margin: 6px 0 12px; cursor: pointer;
+    }
+    .check-row input { width: 16px; height: 16px; margin: 2px 0 0; accent-color: var(--accent); }
+    .btn-primary {
+      width: 100%; padding: 12px; border: none; border-radius: 12px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #ffffff; font-weight: 700; font-size: 0.94rem; cursor: pointer;
+      font-family: inherit; margin-top: 2px;
+    }
+    .btn-primary:disabled { opacity: 0.55; cursor: not-allowed; }
+    .divider {
+      display: flex; align-items: center; gap: 10px; margin: 15px 0;
+      font-size: 0.76rem; color: var(--muted);
+    }
+    .divider::before, .divider::after { content: ""; flex: 1; height: 1px; background: var(--border); }
+    .btn-google {
+      width: 100%; padding: 11px; border-radius: 12px; border: 1px solid #cbd5e1;
+      background: #ffffff; color: var(--text); font-weight: 600; font-size: 0.88rem;
+      cursor: pointer; font-family: inherit;
+    }
+    .btn-google:hover { background: #f8fafc; border-color: #94a3b8; }
+    .hidden { display: none; }
+    .note { margin-top: 14px; font-size: 0.76rem; color: var(--muted); text-align: center; line-height: 1.5; }
+    .note a { color: var(--accent); text-decoration: none; font-weight: 600; }
+    .msg {
+      margin-bottom: 12px; padding: 9px 12px; border-radius: 10px;
+      font-size: 0.82rem; font-weight: 600;
+      background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5;
+    }
+  </style>
+</head>
+<body>
+  <a class="brand" href="index.html"><span class="dot"></span><span>TASKMINTRA</span></a>
+
+  <div class="card">
+    <div class="tabs">
+      <button class="tab-btn active" id="tabSignIn">Sign In</button>
+      <button class="tab-btn" id="tabSignUp">Sign Up</button>
+    </div>
+
+    <div id="errorMsg" class="msg hidden"></div>
+
+    <!-- SIGN IN -->
+    <form id="signInForm" autocomplete="on">
+      <label for="inEmail">Email Address</label>
+      <input id="inEmail" type="email" placeholder="you@example.com" required />
+      <label for="inPass">Password</label>
+      <div class="input-wrap">
+        <input id="inPass" type="password" placeholder="Enter password" required />
+        <button type="button" class="eye-btn" onclick="togglePass('inPass', this)">Show</button>
+      </div>
+      <button class="btn-primary" id="signInBtn" type="submit">Sign In Securely</button>
+    </form>
+
+    <!-- SIGN UP -->
+    <form id="signUpForm" class="hidden" autocomplete="on">
+      <label for="upName">Full Name</label>
+      <input id="upName" type="text" placeholder="Nitish Mohan" minlength="2" required />
+      <label for="upEmail">Email Address</label>
+      <input id="upEmail" type="email" placeholder="you@example.com" required />
+      <label for="upRole">Account Role</label>
+      <select id="upRole">
+        <option value="both">Both (Earner + Advertiser)</option>
+        <option value="earner">Earner (Complete Tasks & Earn ₹)</option>
+        <option value="advertiser">Advertiser (Launch Campaigns)</option>
+      </select>
+      <label for="upPass">Create Strong Password</label>
+      <div class="input-wrap">
+        <input id="upPass" type="password" placeholder="Min 8 chars, A-Z, 0-9, symbol" minlength="8" required />
+        <button type="button" class="eye-btn" onclick="togglePass('upPass', this)">Show</button>
+      </div>
+      <div class="strength-bar"><div class="strength-fill" id="strengthFill"></div></div>
+      <div class="strength-text" id="strengthText">Use 8+ chars with uppercase, number & symbol (!@#$)</div>
+      <label for="upConfirm">Confirm Password</label>
+      <input id="upConfirm" type="password" placeholder="Re-enter password" required />
+      <label for="upRef">Referral Code (Optional)</label>
+      <input id="upRef" type="text" placeholder="e.g. VIP1042" />
+      <label class="check-row">
+        <input type="checkbox" id="upTerms" required />
+        <span>I agree to the 1 Account / Device / UPI policy, Terms of Service & Privacy Policy.</span>
+      </label>
+      <button class="btn-primary" type="submit">Create Protected Account</button>
+    </form>
+
+    <div class="divider">OR</div>
+    <button class="btn-google" id="googleBtn">Continue with Google (OAuth Ready)</button>
+
+    <p class="note">
+      <a href="index.html">← Back to Dashboard</a>
+    </p>
+  </div>
+
+  <script>
+    const MAX_ATTEMPTS = 5;
+    const LOCKOUT_MS = 30000;
+
+    const tabIn = document.getElementById("tabSignIn");
+    const tabUp = document.getElementById("tabSignUp");
+    const formIn = document.getElementById("signInForm");
+    const formUp = document.getElementById("signUpForm");
+    const err = document.getElementById("errorMsg");
+
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("ref")) document.getElementById("upRef").value = params.get("ref");
+    if (params.get("mode") === "signup") showSignUp();
+
+    window.togglePass = (id, btn) => {
+      const inp = document.getElementById(id);
+      const isPwd = inp.type === "password";
+      inp.type = isPwd ? "text" : "password";
+      btn.textContent = isPwd ? "Hide" : "Show";
+    };
+
+    function showErr(msg) { err.textContent = msg; err.classList.remove("hidden"); }
+    function clearErr() { err.classList.add("hidden"); }
+    function showSignIn() {
+      tabIn.classList.add("active"); tabUp.classList.remove("active");
+      formIn.classList.remove("hidden"); formUp.classList.add("hidden"); clearErr();
+    }
+    function showSignUp() {
+      tabUp.classList.add("active"); tabIn.classList.remove("active");
+      formUp.classList.remove("hidden"); formIn.classList.add("hidden"); clearErr();
+    }
+    tabIn.addEventListener("click", showSignIn);
+    tabUp.addEventListener("click", showSignUp);
+
+    function scorePassword(p) {
+      let s = 0;
+      if (p.length >= 8) s++;
+      if (/[A-Z]/.test(p)) s++;
+      if (/[0-9]/.test(p)) s++;
+      if (/[^A-Za-z0-9]/.test(p)) s++;
+      return s;
+    }
+
+    document.getElementById("upPass").addEventListener("input", (e) => {
+      const s = scorePassword(e.target.value);
+      const fill = document.getElementById("strengthFill");
+      const txt = document.getElementById("strengthText");
+      const widths = ["0%", "25%", "50%", "75%", "100%"];
+      const colors = ["#e2e8f0", "#dc2626", "#d97706", "#0284c7", "#16a34a"];
+      const labels = ["Enter password", "Weak — add uppercase, number & symbol", "Fair — keep strengthening", "Good — almost there", "Strong password ✓"];
+      fill.style.width = widths[s];
+      fill.style.background = colors[s];
+      txt.textContent = labels[s];
+      txt.style.color = s >= 4 ? "#166534" : "#64748b";
+    });
+
+    async function hashPassword(password, salt) {
+      const data = new TextEncoder().encode(`${salt}:${password}`);
+      const buf = await crypto.subtle.digest("SHA-256", data);
+      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+    }
+
+    function randomSalt() {
+      const arr = new Uint8Array(16);
+      crypto.getRandomValues(arr);
+      return Array.from(arr).map(b => b.toString(16).padStart(2, "0")).join("");
+    }
+
+    function sanitize(str) {
+      return str.replace(/[<>]/g, "");
+    }
+
+    function checkLockout() {
+      const until = Number(localStorage.getItem("ivip_lock_until") || "0");
+      if (Date.now() < until) {
+        const secs = Math.ceil((until - Date.now()) / 1000);
+        showErr(`Too many failed attempts. Locked for ${secs}s.`);
+        return true;
+      }
+      return false;
+    }
+
+    formUp.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      clearErr();
+      const name = sanitize(document.getElementById("upName").value.trim());
+      const email = document.getElementById("upEmail").value.trim().toLowerCase();
+      const role = document.getElementById("upRole").value;
+      const pass = document.getElementById("upPass").value;
+      const confirm = document.getElementById("upConfirm").value;
+      const accepted = document.getElementById("upTerms").checked;
+
+      if (scorePassword(pass) < 4) return showErr("Use a strong password: 8+ chars, uppercase, number & symbol.");
+      if (pass !== confirm) return showErr("Passwords do not match.");
+      if (!accepted) return showErr("Please accept the Terms & 1-Account policy.");
+
+      const users = JSON.parse(localStorage.getItem("ivip_users") || "{}");
+      if (users[email]) return showErr("An account with this email already exists. Please Sign In.");
+
+      const salt = randomSalt();
+      const passHash = await hashPassword(pass, salt);
+      users[email] = { name, email, role, salt, passHash, createdAt: Date.now() };
+      localStorage.setItem("ivip_users", JSON.stringify(users));
+      localStorage.setItem("ivip_current_user", JSON.stringify({ name, email, role, token: randomSalt() }));
+      window.location.href = "index.html";
+    });
+
+    formIn.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      clearErr();
+      if (checkLockout()) return;
+
+      const email = document.getElementById("inEmail").value.trim().toLowerCase();
+      const pass = document.getElementById("inPass").value;
+      const users = JSON.parse(localStorage.getItem("ivip_users") || "{}");
+      const found = users[email];
+
+      let valid = false;
+      if (found && found.salt && found.passHash) {
+        valid = (await hashPassword(pass, found.salt)) === found.passHash;
+      }
+
+      if (!valid) {
+        const attempts = Number(localStorage.getItem("ivip_fail_count") || "0") + 1;
+        localStorage.setItem("ivip_fail_count", String(attempts));
+        if (attempts >= MAX_ATTEMPTS) {
+          localStorage.setItem("ivip_lock_until", String(Date.now() + LOCKOUT_MS));
+          localStorage.setItem("ivip_fail_count", "0");
+          return showErr("Account temporarily locked for 30s due to 5 failed attempts.");
+        }
+        return showErr(`Invalid email or password (${MAX_ATTEMPTS - attempts} attempts left).`);
+      }
+
+      localStorage.setItem("ivip_fail_count", "0");
+      localStorage.setItem("ivip_current_user", JSON.stringify({ name: found.name, email: found.email, role: found.role, token: randomSalt() }));
+      window.location.href = "index.html";
+    });
+
+    document.getElementById("googleBtn").addEventListener("click", () => {
+      localStorage.setItem("ivip_current_user", JSON.stringify({ name: "Google Demo User", email: "demo@taskmintra.in", role: "both", token: randomSalt() }));
+      window.location.href = "index.html";
+    });
+  </script>
+</body>
+</html>

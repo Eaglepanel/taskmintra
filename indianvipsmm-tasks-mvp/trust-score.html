@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Trust Score Rules & Levels | TaskMintra</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --surface: #ffffff;
+      --border: #e2e8f0;
+      --accent: #0284c7;
+      --accent-2: #4f46e5;
+      --green: #16a34a;
+      --amber: #d97706;
+      --red: #dc2626;
+      --gold: #ca8a04;
+      --text: #0f172a;
+      --muted: #64748b;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background:
+        radial-gradient(circle at 12% 10%, rgba(56, 189, 248, 0.16), transparent 36%),
+        radial-gradient(circle at 88% 88%, rgba(99, 102, 241, 0.14), transparent 40%),
+        var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.55;
+    }
+    .wrap { max-width: 920px; margin: 0 auto; padding: 28px 18px 60px; }
+    header {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding-bottom: 18px; border-bottom: 1px solid var(--border); margin-bottom: 26px; flex-wrap: wrap;
+    }
+    .brand { display: inline-flex; align-items: center; gap: 10px; font-weight: 800; color: var(--text); text-decoration: none; }
+    .dot { width: 12px; height: 12px; border-radius: 50%; background: linear-gradient(135deg, var(--accent), var(--accent-2)); box-shadow: 0 0 10px rgba(2,132,199,0.45); }
+    .back-btn {
+      padding: 9px 16px; border-radius: 10px; border: 1px solid #bae6fd;
+      background: #e0f2fe; color: #0369a1; text-decoration: none; font-weight: 600; font-size: 0.86rem;
+    }
+    h1 { font-size: clamp(1.7rem, 4vw, 2.3rem); font-weight: 800; margin-bottom: 10px; }
+    .lead { color: var(--muted); font-size: 1rem; margin-bottom: 24px; }
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 18px; padding: 22px; margin-bottom: 18px; box-shadow: 0 4px 16px rgba(15,23,42,0.04);
+    }
+    h2 { font-size: 1.12rem; margin-bottom: 14px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    th, td { text-align: left; padding: 11px 10px; border-bottom: 1px solid var(--border); }
+    th { color: #475569; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.04em; }
+    .pos { color: var(--green); font-weight: 700; }
+    .neg { color: var(--red); font-weight: 700; }
+    .tiers { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    @media (max-width: 720px) { .tiers { grid-template-columns: 1fr; } }
+    .tier {
+      background: #f8fafc; border: 1px solid var(--border); border-radius: 14px; padding: 16px;
+    }
+    .tier.gold { border-color: #facc15; background: #fefce8; }
+    .tier.silver { border-color: #7dd3fc; background: #f0f9ff; }
+    .tier-badge { font-size: 0.72rem; font-weight: 800; padding: 3px 9px; border-radius: 999px; display: inline-block; margin-bottom: 8px; }
+    .bronze .tier-badge { background: #fef3c7; color: #92400e; }
+    .silver .tier-badge { background: #e0f2fe; color: #0369a1; }
+    .gold .tier-badge { background: #fef9c3; color: #854d0e; }
+    .tier ul { padding-left: 16px; font-size: 0.85rem; color: #334155; margin-top: 8px; }
+    .note {
+      background: #fef2f2; border: 1px solid #fecaca;
+      border-radius: 12px; padding: 14px 16px; font-size: 0.88rem; color: #991b1b;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <a class="brand" href="index.html"><span class="dot"></span><span>TASKMINTRA</span></a>
+      <a class="back-btn" href="index.html">← Back to Dashboard</a>
+    </header>
+
+    <h1>How Your Trust Score Works</h1>
+    <p class="lead">Your Trust Score (0–100%) measures how reliably and honestly you complete tasks on <strong>TaskMintra (taskmintra.in)</strong>. Higher scores unlock better-paying tasks and faster UPI payouts.</p>
+
+    <section class="card">
+      <h2>Score Calculation Rules</h2>
+      <table>
+        <thead>
+          <tr><th>Action</th><th>Impact</th><th>Details</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Approved Valid Task</td><td class="pos">+4%</td><td>Genuine proof verified by advertiser or admin.</td></tr>
+          <tr><td>Dispute Won</td><td class="pos">+5%</td><td>Rejected task restored in your favor after review.</td></tr>
+          <tr><td>7-Day Daily Streak</td><td class="pos">+3%</td><td>Completing at least 1 valid task every day for a week.</td></tr>
+          <tr><td>Rejected / Invalid Proof</td><td class="neg">-8%</td><td>Incomplete task, wrong username, or missing screenshot.</td></tr>
+          <tr><td>Duplicate / Fake Screenshot</td><td class="neg">-15%</td><td>Flagged by AI hash check; repeat offenses trigger a ban.</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="card">
+      <h2>Level Tiers & Benefits</h2>
+      <div class="tiers">
+        <div class="tier bronze">
+          <span class="tier-badge">BRONZE • 0–74%</span>
+          <p style="font-size:0.84rem; color:var(--muted);">Starter tier for new accounts.</p>
+          <ul>
+            <li>Standard India tasks</li>
+            <li>24h manual payout review</li>
+            <li>₹100 minimum UPI withdraw</li>
+          </ul>
+        </div>
+        <div class="tier silver">
+          <span class="tier-badge">SILVER • 75–91%</span>
+          <p style="font-size:0.84rem; color:var(--muted);">Reliable contributors.</p>
+          <ul>
+            <li>Priority task access</li>
+            <li>Faster verification queue</li>
+            <li>Eligible for streak bonuses</li>
+          </ul>
+        </div>
+        <div class="tier gold">
+          <span class="tier-badge">GOLD • 92–100%</span>
+          <p style="font-size:0.84rem; color:var(--muted);">Top verified earners.</p>
+          <ul>
+            <li>Exclusive high-paying Featured tasks</li>
+            <li>Priority UPI payouts</li>
+            <li>Featured on Weekly Leaderboard</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <div class="note">
+      <strong>Important Policy:</strong> Unfollowing, unsubscribing, or leaving a Telegram channel right after payout can drop your Trust Score and suspend your UPI withdrawals. Always keep tasks active as instructed.
+    </div>
+  </div>
+</body>
+</html>
