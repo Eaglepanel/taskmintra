@@ -844,11 +844,35 @@
         return;
       }
       const user = data.session.user;
-      const displayName = (user.user_metadata && user.user_metadata.full_name) || user.email || "User";
+      const { data: profile } = await sb
+        .from("profiles")
+        .select("full_name, role")
+        .eq("id", user.id)
+        .single();
+
+      const role = (profile && profile.role) || (user.user_metadata && user.user_metadata.role) || "both";
+      const displayName = (profile && profile.full_name) || (user.user_metadata && user.user_metadata.full_name) || user.email || "User";
+
+      // Show only the matching view for earner vs advertiser (both/admin see both)
+      const earnerBtn = document.querySelector('.mode-btn[data-view="earner"]');
+      const adBtn = document.querySelector('.mode-btn[data-view="advertiser"]');
+      if (role === "earner") {
+        if (adBtn) adBtn.classList.add("hidden");
+        document.getElementById("view-earner").classList.remove("hidden");
+        document.getElementById("view-advertiser").classList.add("hidden");
+        if (earnerBtn) earnerBtn.classList.add("active");
+      } else if (role === "advertiser") {
+        if (earnerBtn) earnerBtn.classList.add("hidden");
+        document.getElementById("view-earner").classList.add("hidden");
+        document.getElementById("view-advertiser").classList.remove("hidden");
+        if (adBtn) adBtn.classList.add("active");
+      }
+
+      const roleLabel = role === "advertiser" ? "Advertiser" : role === "earner" ? "Earner" : role.toUpperCase();
       const area = document.getElementById("authArea");
       if (area) {
         area.innerHTML = `
-          <span class="pill cyan" style="margin:0; padding:6px 10px;">${esc(displayName)}</span>
+          <span class="pill cyan" style="margin:0; padding:6px 10px;">${esc(displayName)} • ${esc(roleLabel)}</span>
           <button class="btn btn-ghost" id="logoutBtn">Logout</button>
         `;
         document.getElementById("logoutBtn").addEventListener("click", async () => {

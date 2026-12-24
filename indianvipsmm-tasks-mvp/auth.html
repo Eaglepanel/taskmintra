@@ -28,20 +28,26 @@
     }
     .brand { display: inline-flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.2rem; color: var(--text); text-decoration: none; margin-bottom: 20px; }
     .dot { width: 12px; height: 12px; border-radius: 50%; background: linear-gradient(135deg, var(--accent), var(--accent-2)); }
-    .card { width: 100%; max-width: 390px; background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 28px 24px; box-shadow: 0 12px 30px rgba(15,23,42,0.06); }
+    .card { width: 100%; max-width: 400px; background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 28px 24px; box-shadow: 0 12px 30px rgba(15,23,42,0.06); }
     .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; background: #f1f5f9; padding: 4px; border-radius: 12px; margin-bottom: 20px; }
     .tab-btn { padding: 9px; border: none; border-radius: 9px; background: transparent; color: #475569; font-weight: 700; font-size: 0.88rem; cursor: pointer; font-family: inherit; }
     .tab-btn.active { background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #ffffff; }
     label { display: block; font-size: 0.8rem; color: #334155; font-weight: 600; margin-bottom: 5px; }
     .input-wrap { position: relative; margin-bottom: 14px; }
-    input { width: 100%; padding: 12px 13px; border-radius: 11px; border: 1px solid #cbd5e1; background: #f8fafc; color: var(--text); font-family: inherit; font-size: 0.92rem; outline: none; margin-bottom: 14px; }
+    input, select { width: 100%; padding: 12px 13px; border-radius: 11px; border: 1px solid #cbd5e1; background: #f8fafc; color: var(--text); font-family: inherit; font-size: 0.92rem; outline: none; margin-bottom: 14px; }
     .input-wrap input { margin-bottom: 0; padding-right: 48px; }
-    input:focus { border-color: var(--accent); background: #ffffff; }
+    input:focus, select:focus { border-color: var(--accent); background: #ffffff; }
+    .role-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
+    .role-opt {
+      border: 1.5px solid #cbd5e1; background: #f8fafc; border-radius: 11px;
+      padding: 10px 8px; text-align: center; cursor: pointer; font-size: 0.82rem; font-weight: 700; color: #334155;
+    }
+    .role-opt.active { border-color: var(--accent); background: #e0f2fe; color: #0369a1; }
     .eye-btn { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); border: none; background: transparent; cursor: pointer; font-size: 0.78rem; color: var(--muted); font-weight: 600; }
     .btn-primary { width: 100%; padding: 12px; border: none; border-radius: 12px; background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #ffffff; font-weight: 700; font-size: 0.95rem; cursor: pointer; font-family: inherit; margin-top: 2px; }
     .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
     .hidden { display: none; }
-    .msg { margin-bottom: 14px; padding: 9px 12px; border-radius: 10px; font-size: 0.82rem; font-weight: 600; background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
+    .msg { margin-bottom: 14px; padding: 10px 12px; border-radius: 10px; font-size: 0.84rem; font-weight: 600; background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; line-height: 1.45; }
     .msg.ok { background: #dcfce7; color: #166534; border-color: #86efac; }
     .foot { margin-top: 16px; text-align: center; font-size: 0.78rem; color: var(--muted); }
     .foot a { color: var(--accent); text-decoration: none; font-weight: 600; }
@@ -72,6 +78,12 @@
 
     <!-- SIGN UP -->
     <form id="signUpForm" class="hidden">
+      <label>I want to join as:</label>
+      <div class="role-grid">
+        <div class="role-opt active" data-role="earner">Earner<br/><span style="font-weight:500;font-size:0.72rem;color:#475569;">Complete Tasks &amp; Earn</span></div>
+        <div class="role-opt" data-role="advertiser">Advertiser<br/><span style="font-weight:500;font-size:0.72rem;color:#475569;">Launch Campaigns</span></div>
+      </div>
+      <input type="hidden" id="upRole" value="earner" />
       <label for="upName">Full Name</label>
       <input id="upName" type="text" placeholder="Your name" required />
       <label for="upEmail">Email</label>
@@ -98,12 +110,19 @@
     const formUp = document.getElementById("signUpForm");
     const msgBox = document.getElementById("statusMsg");
 
-    // If already signed in, jump straight to dashboard
     sb.auth.getSession().then(({ data }) => {
       if (data && data.session) window.location.replace("dashboard.html");
     });
 
     if (new URLSearchParams(window.location.search).get("mode") === "signup") showSignUp();
+
+    document.querySelectorAll(".role-opt").forEach(opt => {
+      opt.addEventListener("click", () => {
+        document.querySelectorAll(".role-opt").forEach(o => o.classList.remove("active"));
+        opt.classList.add("active");
+        document.getElementById("upRole").value = opt.dataset.role;
+      });
+    });
 
     window.togglePass = (id, btn) => {
       const inp = document.getElementById(id);
@@ -137,31 +156,37 @@
       const name = document.getElementById("upName").value.trim().replace(/[<>]/g, "");
       const email = document.getElementById("upEmail").value.trim().toLowerCase();
       const password = document.getElementById("upPass").value;
+      const role = document.getElementById("upRole").value;
       btn.disabled = true; btn.textContent = "Creating account...";
 
       const { data, error } = await sb.auth.signUp({
         email,
         password,
-        options: { data: { full_name: name } }
+        options: { data: { full_name: name, role: role } }
       });
 
       btn.disabled = false; btn.textContent = "Create Free Account";
-      if (error) return showMsg(error.message);
+      if (error) {
+        if (/rate limit/i.test(error.message)) {
+          return showMsg("Too many signup emails sent. Disable 'Confirm email' in Supabase Auth settings, then try again.");
+        }
+        return showMsg(error.message);
+      }
 
       if (data.user) {
         await sb.from("profiles").upsert({
           id: data.user.id,
           full_name: name,
           email: email,
-          role: "both"
+          role: role
         });
       }
 
       if (data.session) {
-        window.location.href = "dashboard.html";
+        showMsg(`Account created successfully as ${role.toUpperCase()}! Opening your dashboard...`, true);
+        setTimeout(() => { window.location.href = "dashboard.html"; }, 900);
       } else {
-        showMsg("Account created! Please check your email to confirm, then Sign In.", true);
-        showSignIn();
+        showMsg(`Account created successfully as ${role.toUpperCase()}! Please verify your email or ask Admin to confirm, then Sign In.`, true);
       }
     });
 
@@ -177,7 +202,10 @@
       btn.disabled = false; btn.textContent = "Sign In";
 
       if (error) return showMsg(error.message);
-      if (data && data.session) window.location.href = "dashboard.html";
+      if (data && data.session) {
+        showMsg("Signed in! Opening dashboard...", true);
+        setTimeout(() => { window.location.href = "dashboard.html"; }, 400);
+      }
     });
   </script>
 </body>
