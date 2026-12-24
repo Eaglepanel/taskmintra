@@ -9,31 +9,6 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="supabase-config.js"></script>
-  <script>
-    // Enforce Supabase Auth + role='admin' before showing Admin Panel
-    document.addEventListener("DOMContentLoaded", async () => {
-      const sb = window.createTaskMintraClient();
-      const { data } = await sb.auth.getSession();
-      if (!data || !data.session) {
-        window.location.replace("auth.html");
-        return;
-      }
-      const { data: profile } = await sb
-        .from("profiles")
-        .select("role")
-        .eq("id", data.session.user.id)
-        .single();
-      if (!profile || profile.role !== "admin") {
-        alert("Access denied: Admin role required.");
-        window.location.replace("dashboard.html");
-        return;
-      }
-      document.getElementById("logoutBtn").addEventListener("click", async () => {
-        await sb.auth.signOut();
-        window.location.replace("auth.html");
-      });
-    });
-  </script>
   <style>
     :root {
       --bg: #f4f7fb; --surface: #ffffff; --border: #e2e8f0;
@@ -50,7 +25,7 @@
         var(--bg);
       color: var(--text); min-height: 100vh;
     }
-    .app { max-width: 1180px; margin: 0 auto; padding: 22px 18px 60px; }
+    .app { max-width: 1200px; margin: 0 auto; padding: 22px 18px 60px; }
     header {
       display: flex; align-items: center; justify-content: space-between;
       gap: 12px; flex-wrap: wrap; padding-bottom: 18px;
@@ -63,101 +38,205 @@
     .btn-ghost { background: #ffffff; color: #334155; border: 1px solid #cbd5e1; }
     .btn-green { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
     .btn-red { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
-    .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 20px; }
-    @media (max-width: 820px) { .stats { grid-template-columns: repeat(2, 1fr); } }
-    .stat-card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 15px 17px; box-shadow: 0 4px 14px rgba(15,23,42,0.04); }
-    .stat-label { font-size: 0.76rem; color: var(--muted); font-weight: 600; margin-bottom: 5px; }
-    .stat-value { font-size: 1.48rem; font-weight: 800; }
-    .stat-sub { font-size: 0.74rem; color: var(--accent); margin-top: 4px; }
-    .grid-2 { display: grid; grid-template-columns: 1.4fr 1fr; gap: 18px; align-items: start; }
+    .stats-5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin-bottom: 16px; }
+    .stats-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 0; }
+    @media (max-width: 960px) { .stats-5, .stats-4 { grid-template-columns: repeat(2, 1fr); } }
+    .stat-card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 15px 16px; box-shadow: 0 4px 14px rgba(15,23,42,0.04); }
+    .stat-label { font-size: 0.74rem; color: var(--muted); font-weight: 600; margin-bottom: 5px; }
+    .stat-value { font-size: 1.5rem; font-weight: 800; }
+    .stat-sub { font-size: 0.72rem; color: var(--accent); margin-top: 3px; }
+    .grid-2 { display: grid; grid-template-columns: 1.45fr 1fr; gap: 18px; align-items: start; }
     @media (max-width: 880px) { .grid-2 { grid-template-columns: 1fr; } }
     .card { background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 18px 20px; margin-bottom: 16px; box-shadow: 0 4px 16px rgba(15,23,42,0.04); }
-    .card h2 { font-size: 1.02rem; margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between; }
+    .card h2 { font-size: 1.02rem; margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
     .pill { font-size: 0.68rem; font-weight: 700; padding: 2px 8px; border-radius: 999px; margin-right: 5px; }
     .pill.green { background: #dcfce7; color: #166534; }
     .pill.red { background: #fee2e2; color: #991b1b; }
+    .pill.cyan { background: #e0f2fe; color: #0369a1; }
     .pill.amber { background: #fef3c7; color: #92400e; }
-    .row { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 13px; background: #f8fafc; border: 1px solid var(--border); border-radius: 12px; margin-bottom: 10px; flex-wrap: wrap; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+    th, td { text-align: left; padding: 9px 8px; border-bottom: 1px solid var(--border); }
+    th { font-size: 0.74rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
     .alert { font-size: 0.8rem; color: #334155; padding: 9px 11px; border-left: 3px solid var(--accent); background: #f8fafc; border-radius: 0 8px 8px 0; margin-bottom: 7px; border-top: 1px solid var(--border); border-right: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+    .table-wrap { overflow-x: auto; }
   </style>
 </head>
 <body>
   <div class="app">
     <header>
       <div style="display:flex; align-items:center; gap:10px;">
-        <a class="brand" href="index.html"><span class="dot"></span><span>TASKMINTRA ADMIN</span></a>
+        <a class="brand" href="dashboard.html"><span class="dot"></span><span>TASKMINTRA ADMIN</span></a>
         <span class="badge">PROTECTED</span>
       </div>
       <div style="display:flex; gap:8px; align-items:center;">
+        <button class="btn btn-ghost" id="refreshBtn">↻ Refresh Live</button>
         <a href="dashboard.html" class="btn btn-ghost">← User Dashboard</a>
         <button class="btn btn-ghost" id="logoutBtn">Logout</button>
       </div>
     </header>
 
+    <!-- Live Users & Campaigns Overview -->
     <div class="card">
-      <h2><span>Admin Profit & Liability Dashboard</span><span class="pill green">LIVE P&L</span></h2>
-      <div class="stats" style="margin-bottom:0;">
+      <h2><span>Live Users &amp; Campaigns Overview</span><span class="pill green" id="syncStatus">SYNCING...</span></h2>
+      <div class="stats-5">
         <div class="stat-card" style="background:#f8fafc;">
-          <div class="stat-label">Total Deposits Received</div>
-          <div class="stat-value">₹3,500</div>
-          <div class="stat-sub">UPI + USDT (2328.io Auto)</div>
+          <div class="stat-label">Total Users</div>
+          <div class="stat-value" id="totalUsers">—</div>
+          <div class="stat-sub">Registered accounts</div>
         </div>
         <div class="stat-card" style="background:#f0fdf4; border-color:#86efac;">
-          <div class="stat-label" style="color:#166534;">Net Profit Earned</div>
-          <div class="stat-value" style="color:#16a34a;">₹875</div>
-          <div class="stat-sub" style="color:#15803d;">25% Fee + Featured Pins</div>
+          <div class="stat-label" style="color:#166534;">Active Users</div>
+          <div class="stat-value" id="activeUsers" style="color:#16a34a;">—</div>
+          <div class="stat-sub" style="color:#15803d;">Not banned</div>
+        </div>
+        <div class="stat-card" style="background:#f0f9ff; border-color:#bae6fd;">
+          <div class="stat-label" style="color:#0369a1;">Total Campaigns</div>
+          <div class="stat-value" id="totalCampaigns" style="color:#0284c7;">—</div>
+          <div class="stat-sub">All created</div>
+        </div>
+        <div class="stat-card" style="background:#eef2ff; border-color:#c7d2fe;">
+          <div class="stat-label" style="color:#3730a3;">Active Campaigns</div>
+          <div class="stat-value" id="activeCampaigns" style="color:#4f46e5;">—</div>
+          <div class="stat-sub">Currently running</div>
+        </div>
+        <div class="stat-card" style="background:#fefce8; border-color:#fde047;">
+          <div class="stat-label" style="color:#854d0e;">Completed Campaigns</div>
+          <div class="stat-value" id="completedCampaigns" style="color:#ca8a04;">—</div>
+          <div class="stat-sub">Fully delivered</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Profit & Liability -->
+    <div class="card">
+      <h2><span>Admin Profit &amp; Liability Dashboard</span><span class="pill cyan">LIVE P&amp;L</span></h2>
+      <div class="stats-4">
+        <div class="stat-card" style="background:#f8fafc;">
+          <div class="stat-label">Total Deposits</div>
+          <div class="stat-value" id="totalDeposits">₹0</div>
+          <div class="stat-sub">UPI + USDT (2328.io)</div>
+        </div>
+        <div class="stat-card" style="background:#f0fdf4; border-color:#86efac;">
+          <div class="stat-label" style="color:#166534;">Platform Fee Profit</div>
+          <div class="stat-value" id="netProfit" style="color:#16a34a;">₹0</div>
+          <div class="stat-sub" style="color:#15803d;">From live campaigns</div>
         </div>
         <div class="stat-card" style="background:#fffbeb; border-color:#fcd34d;">
-          <div class="stat-label" style="color:#92400e;">Payout Liability (Earners)</div>
-          <div class="stat-value" style="color:#d97706;">₹145</div>
-          <div class="stat-sub" style="color:#b45309;">Available + Pending Owed</div>
+          <div class="stat-label" style="color:#92400e;">Earner Liability</div>
+          <div class="stat-value" id="earnerLiability" style="color:#d97706;">₹0</div>
+          <div class="stat-sub">Available + Pending</div>
         </div>
         <div class="stat-card" style="background:#f0f9ff; border-color:#bae6fd;">
           <div class="stat-label" style="color:#0369a1;">Total Paid Out</div>
-          <div class="stat-value" style="color:#0284c7;">₹0</div>
-          <div class="stat-sub">6 Active Campaigns</div>
+          <div class="stat-value" id="totalPaidOut" style="color:#0284c7;">₹0</div>
+          <div class="stat-sub">Completed UPI payouts</div>
         </div>
       </div>
     </div>
 
     <div class="grid-2">
-      <div>
-        <div class="card">
-          <h2>Pending Task Submissions (AI Duplicate Check)</h2>
-          <div class="row">
-            <div>
-              <div style="font-weight:700; font-size:0.9rem;"><span class="pill green">AI SAFE</span>Follow @indianvipsmm on Instagram</div>
-              <div style="font-size:0.78rem; color:var(--muted);">User: @demo_earner • Payout: ₹10</div>
-            </div>
-            <div style="display:flex; gap:7px;">
-              <button class="btn btn-green" onclick="this.closest('.row').remove()">Approve</button>
-              <button class="btn btn-red" onclick="this.closest('.row').remove()">Reject</button>
-            </div>
-          </div>
-          <div class="row">
-            <div>
-              <div style="font-weight:700; font-size:0.9rem;"><span class="pill red">DUPLICATE FLAG</span>Subscribe to YouTube Channel</div>
-              <div style="font-size:0.78rem; color:var(--muted);">User: @test_user • Reused SHA-256 hash • Payout: ₹12</div>
-            </div>
-            <div style="display:flex; gap:7px;">
-              <button class="btn btn-green" onclick="this.closest('.row').remove()">Approve</button>
-              <button class="btn btn-red" onclick="this.closest('.row').remove()">Reject</button>
-            </div>
-          </div>
-        </div>
-        <div class="card">
-          <h2>Dispute / Appeal Tickets</h2>
-          <p style="font-size:0.84rem; color:var(--muted);">No open dispute tickets right now.</p>
+      <div class="card">
+        <h2><span>Registered Users</span><span class="pill cyan" id="userListCount">0</span></h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Name</th><th>Email</th><th>Role</th><th>Balance</th><th>Trust</th></tr>
+            </thead>
+            <tbody id="usersTable">
+              <tr><td colspan="5" style="color:var(--muted);">Loading users...</td></tr>
+            </tbody>
+          </table>
         </div>
       </div>
+
       <div class="card">
-        <h2>Telegram Admin Alert Feed</h2>
-        <div class="alert">Bot online • Connected to @TaskMintraAdminBot (Demo)</div>
+        <h2>System &amp; Alert Feed</h2>
+        <div class="alert">Admin panel connected to Supabase live database</div>
         <div class="alert">Domain live • https://taskmintra.in active on Cloudflare</div>
-        <div class="alert">Supabase RLS schema ready in supabase/schema.sql</div>
+        <div class="alert">Telegram Bot ready • @TaskMintraAdminBot</div>
       </div>
     </div>
   </div>
-  <!-- Logout handled by Supabase auth guard above -->
+
+  <script>
+    const esc = (v) => String(v ?? "").replace(/[&<>"']/g, ch => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    }[ch]));
+
+    const sb = window.createTaskMintraClient();
+
+    async function loadAdminData() {
+      const badge = document.getElementById("syncStatus");
+      badge.textContent = "SYNCING...";
+
+      const [{ data: profiles }, { data: campaigns }, { data: txns }] = await Promise.all([
+        sb.from("profiles").select("id, full_name, email, role, available_balance, pending_balance, trust_score, is_banned").order("created_at", { ascending: false }),
+        sb.from("campaigns").select("id, status, platform_fee_inr"),
+        sb.from("transactions").select("type, amount_inr, status")
+      ]);
+
+      const users = profiles || [];
+      const camps = campaigns || [];
+      const txs = txns || [];
+
+      const activeUsers = users.filter(u => !u.is_banned).length;
+      const activeCamps = camps.filter(c => c.status === "active").length;
+      const doneCamps = camps.filter(c => c.status === "completed").length;
+
+      const liability = users.reduce((s, u) => s + Number(u.available_balance || 0) + Number(u.pending_balance || 0), 0);
+      const feeProfit = camps.reduce((s, c) => s + Number(c.platform_fee_inr || 0), 0);
+      const deposits = txs.filter(t => (t.type === "deposit_upi" || t.type === "deposit_usdt") && t.status === "completed").reduce((s, t) => s + Number(t.amount_inr || 0), 0);
+      const paidOut = txs.filter(t => t.type === "withdraw_upi" && t.status === "completed").reduce((s, t) => s + Number(t.amount_inr || 0), 0);
+
+      document.getElementById("totalUsers").textContent = users.length;
+      document.getElementById("activeUsers").textContent = activeUsers;
+      document.getElementById("totalCampaigns").textContent = camps.length;
+      document.getElementById("activeCampaigns").textContent = activeCamps;
+      document.getElementById("completedCampaigns").textContent = doneCamps;
+
+      document.getElementById("totalDeposits").textContent = `₹${deposits.toFixed(0)}`;
+      document.getElementById("netProfit").textContent = `₹${feeProfit.toFixed(0)}`;
+      document.getElementById("earnerLiability").textContent = `₹${liability.toFixed(0)}`;
+      document.getElementById("totalPaidOut").textContent = `₹${paidOut.toFixed(0)}`;
+      document.getElementById("userListCount").textContent = users.length;
+
+      const tbody = document.getElementById("usersTable");
+      if (!users.length) {
+        tbody.innerHTML = `<tr><td colspan="5" style="color:var(--muted);">No users found. Run the Admin SELECT policy SQL in Supabase if needed.</td></tr>`;
+      } else {
+        tbody.innerHTML = users.map(u => `
+          <tr>
+            <td><strong>${esc(u.full_name || "User")}</strong></td>
+            <td>${esc(u.email)}</td>
+            <td><span class="pill ${u.role === 'admin' ? 'red' : 'cyan'}">${esc(u.role)}</span></td>
+            <td>₹${Number(u.available_balance || 0).toFixed(0)}</td>
+            <td>${u.trust_score ?? 75}%</td>
+          </tr>
+        `).join("");
+      }
+
+      badge.textContent = "LIVE ✓";
+    }
+
+    document.addEventListener("DOMContentLoaded", async () => {
+      const { data } = await sb.auth.getSession();
+      if (!data || !data.session) {
+        window.location.replace("auth.html");
+        return;
+      }
+      const { data: me } = await sb.from("profiles").select("role").eq("id", data.session.user.id).single();
+      if (!me || me.role !== "admin") {
+        alert("Access denied: Admin role required.");
+        window.location.replace("dashboard.html");
+        return;
+      }
+      document.getElementById("logoutBtn").addEventListener("click", async () => {
+        await sb.auth.signOut();
+        window.location.replace("auth.html");
+      });
+      document.getElementById("refreshBtn").addEventListener("click", loadAdminData);
+      loadAdminData();
+    });
+  </script>
 </body>
 </html>
