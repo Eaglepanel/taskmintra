@@ -3,863 +3,242 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TaskMintra — Micro-Task & Creator Engagement Marketplace</title>
+  <title>TaskMintra — Earn Money Online in India with Simple Tasks & UPI Payouts</title>
+  <meta name="description" content="TaskMintra (taskmintra.in) is India's micro-task and creator engagement marketplace. Complete Instagram, YouTube & Telegram tasks to earn real cash via UPI (min ₹100), or launch verified campaigns with UPI & USDT." />
+  <meta name="keywords" content="TaskMintra, taskmintra.in, earn money online India, micro task website India, UPI earning site, Instagram growth tasks, YouTube subscribers task, Telegram members task, real user engagement India" />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://taskmintra.in/" />
+  <meta property="og:site_name" content="TaskMintra" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://taskmintra.in/" />
+  <meta property="og:title" content="TaskMintra — Real Tasks. Real Earnings. Instant UPI." />
+  <meta property="og:description" content="Complete simple Instagram, YouTube & Telegram tasks and earn real cash via UPI — or launch real-user campaigns on taskmintra.in." />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="TaskMintra — Earn Money Online via UPI" />
+  <meta name="twitter:description" content="Simple social tasks with AI verification, Trust Score rewards & fast UPI payouts in India." />
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#0284c7" />
-  <script>
-    // Require Sign In before accessing the dashboard
-    if (!localStorage.getItem("ivip_current_user")) {
-      window.location.replace("auth.html");
-    }
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "name": "TaskMintra",
+        "url": "https://taskmintra.in/",
+        "description": "India's micro-task and creator engagement marketplace with UPI payouts."
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "How do I earn money on TaskMintra?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Create a free account on taskmintra.in, complete verified Instagram, YouTube, or Telegram tasks, submit proof, and withdraw earnings to your UPI ID once you reach ₹100."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What is the minimum withdrawal amount?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "The minimum UPI withdrawal amount on TaskMintra is ₹100."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How can advertisers deposit funds?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Advertisers can add funds via UPI (Razorpay/Cashfree) or automatic USDT crypto deposits via 2328.io."
+            }
+          }
+        ]
+      }
+    ]
+  }
   </script>
-  <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #f4f7fb;
-      --surface: #ffffff;
-      --border: #e2e8f0;
-      --accent: #0284c7;
-      --accent-2: #4f46e5;
-      --green: #16a34a;
-      --amber: #d97706;
-      --red: #dc2626;
-      --gold: #ca8a04;
-      --text: #0f172a;
-      --muted: #64748b;
+      --bg: #f4f7fb; --surface: #ffffff; --border: #e2e8f0;
+      --accent: #0284c7; --accent-2: #4f46e5;
+      --text: #0f172a; --muted: #64748b;
     }
-
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
       background:
-        radial-gradient(circle at 8% 8%, rgba(56, 189, 248, 0.16), transparent 36%),
-        radial-gradient(circle at 92% 90%, rgba(99, 102, 241, 0.14), transparent 40%),
+        radial-gradient(circle at 12% 8%, rgba(56, 189, 248, 0.16), transparent 36%),
+        radial-gradient(circle at 88% 85%, rgba(99, 102, 241, 0.14), transparent 40%),
         var(--bg);
-      color: var(--text);
-      min-height: 100vh;
+      color: var(--text); min-height: 100vh; line-height: 1.55;
     }
-
-    .app { max-width: 1220px; margin: 0 auto; padding: 20px 18px 64px; }
-
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 22px 20px 60px; }
     header {
       display: flex; align-items: center; justify-content: space-between;
       gap: 14px; flex-wrap: wrap; padding-bottom: 18px;
-      border-bottom: 1px solid var(--border); margin-bottom: 20px;
     }
-    .brand { display: inline-flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.05rem; letter-spacing: 0.02em; color: var(--text); }
-    .dot { width: 12px; height: 12px; border-radius: 50%; background: linear-gradient(135deg, var(--accent), var(--accent-2)); box-shadow: 0 0 10px rgba(2, 132, 199, 0.45); }
-    .badge-mvp { font-size: 0.7rem; padding: 3px 9px; border-radius: 999px; background: #e0f2fe; border: 1px solid #bae6fd; color: #0369a1; font-weight: 700; }
-
-    .mode-switch {
-      display: inline-flex; background: #e2e8f0; padding: 4px;
-      border-radius: 12px; border: 1px solid #cbd5e1; gap: 4px; flex-wrap: wrap;
+    .brand { display: inline-flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.12rem; color: var(--text); text-decoration: none; }
+    .dot { width: 12px; height: 12px; border-radius: 50%; background: linear-gradient(135deg, var(--accent), var(--accent-2)); }
+    .nav-actions { display: flex; gap: 10px; align-items: center; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center;
+      padding: 10px 18px; border-radius: 11px; font-weight: 700; font-size: 0.9rem;
+      text-decoration: none; transition: transform 0.15s ease, opacity 0.15s ease;
     }
-    .mode-btn {
-      padding: 8px 13px; border: none; border-radius: 9px;
-      background: transparent; color: #475569; font-weight: 600;
-      font-size: 0.82rem; cursor: pointer; font-family: inherit;
+    .btn:hover { transform: translateY(-1px); opacity: 0.95; }
+    .btn-ghost { background: #ffffff; color: #334155; border: 1px solid #cbd5e1; }
+    .btn-primary { background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #ffffff; }
+    .btn-lg { padding: 13px 24px; font-size: 0.98rem; border-radius: 13px; }
+
+    .hero { text-align: center; max-width: 780px; margin: 54px auto 48px; }
+    .pill {
+      display: inline-block; padding: 6px 14px; border-radius: 999px;
+      background: #e0f2fe; border: 1px solid #bae6fd; color: #0369a1;
+      font-size: 0.8rem; font-weight: 700; margin-bottom: 16px;
     }
-    .mode-btn.active { background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #ffffff; box-shadow: 0 2px 8px rgba(79,70,229,0.25); }
+    h1 { font-size: clamp(2.1rem, 5vw, 3.4rem); font-weight: 800; line-height: 1.12; margin-bottom: 16px; letter-spacing: -0.02em; }
+    .grad { background: linear-gradient(90deg, var(--accent), var(--accent-2)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .hero p { font-size: 1.08rem; color: var(--muted); max-width: 620px; margin: 0 auto 28px; }
+    .hero-cta { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
 
-    .stats {
-      display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 20px;
-    }
-    @media (max-width: 860px) { .stats { grid-template-columns: repeat(2, 1fr); } }
-    .stat-card {
-      background: var(--surface); border: 1px solid var(--border);
-      border-radius: 16px; padding: 15px 17px; box-shadow: 0 4px 14px rgba(15,23,42,0.04);
-    }
-    .stat-label { font-size: 0.76rem; color: var(--muted); font-weight: 600; margin-bottom: 5px; }
-    .stat-value { font-size: 1.48rem; font-weight: 800; color: var(--text); }
-    .stat-sub { font-size: 0.74rem; color: #0284c7; margin-top: 4px; font-weight: 500; }
-
-    .progress-track { height: 7px; border-radius: 999px; background: #e2e8f0; overflow: hidden; margin-top: 8px; }
-    .progress-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--accent), var(--accent-2)); transition: width 0.25s ease; }
-
-    .grid-2 { display: grid; grid-template-columns: 1.45fr 1fr; gap: 18px; align-items: start; }
-    @media (max-width: 920px) { .grid-2 { grid-template-columns: 1fr; } }
-
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin: 40px 0; }
+    @media (max-width: 720px) { .stats { grid-template-columns: 1fr; } }
     .card {
       background: var(--surface); border: 1px solid var(--border);
-      border-radius: 18px; padding: 18px 20px; margin-bottom: 16px;
-      box-shadow: 0 4px 16px rgba(15,23,42,0.04);
+      border-radius: 18px; padding: 22px; box-shadow: 0 6px 18px rgba(15,23,42,0.04);
     }
-    .card h2 { font-size: 1.02rem; margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; color: var(--text); }
+    .stat-num { font-size: 1.8rem; font-weight: 800; color: var(--text); }
+    .stat-lbl { font-size: 0.86rem; color: var(--muted); margin-top: 2px; }
 
-    .filter-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
-    .filter-chip {
-      padding: 5px 11px; border-radius: 999px; font-size: 0.76rem; font-weight: 600;
-      border: 1px solid var(--border); background: #f8fafc; color: #475569; cursor: pointer;
-    }
-    .filter-chip.active { background: #e0f2fe; border-color: var(--accent); color: #0369a1; }
+    .section-title { font-size: 1.5rem; font-weight: 800; text-align: center; margin: 48px 0 22px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+    @media (max-width: 860px) { .grid-3 { grid-template-columns: 1fr; } .grid-4 { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 520px) { .grid-4 { grid-template-columns: 1fr; } }
+    .card h3 { font-size: 1.04rem; margin-bottom: 6px; }
+    .card p { font-size: 0.88rem; color: var(--muted); }
+    .step-num { font-size: 0.78rem; font-weight: 800; color: var(--accent); margin-bottom: 6px; }
 
-    .task-item {
-      display: flex; align-items: center; justify-content: space-between; gap: 12px;
-      padding: 14px; border-radius: 14px; background: #f8fafc;
-      border: 1px solid var(--border); margin-bottom: 10px; flex-wrap: wrap;
-      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    .cta-box {
+      margin-top: 52px; padding: 34px 26px; border-radius: 22px; text-align: center;
+      background: linear-gradient(135deg, #0284c7, #4f46e5); color: #ffffff;
+      box-shadow: 0 14px 36px rgba(79,70,229,0.22);
     }
-    .task-item:hover { border-color: #7dd3fc; box-shadow: 0 4px 12px rgba(2,132,199,0.08); }
-    .task-item.featured {
-      border-color: #facc15;
-      background: linear-gradient(135deg, #fefce8, #ffffff);
-    }
-    .task-meta { flex: 1; min-width: 220px; }
-    .task-title { font-weight: 700; font-size: 0.93rem; margin-bottom: 4px; color: var(--text); }
-    .task-sub { font-size: 0.78rem; color: var(--muted); }
-    .pill {
-      display: inline-block; font-size: 0.68rem; font-weight: 700; padding: 2px 8px;
-      border-radius: 999px; margin-right: 5px; margin-bottom: 3px;
-      background: #eef2ff; color: #4338ca; border: 1px solid #c7d2fe;
-    }
-    .pill.featured { background: #fef9c3; color: #854d0e; border-color: #fde047; }
-    .pill.green { background: #dcfce7; color: #166534; border-color: #86efac; }
-    .pill.amber { background: #fef3c7; color: #92400e; border-color: #fcd34d; }
-    .pill.red { background: #fee2e2; color: #991b1b; border-color: #fca5a5; }
-    .pill.cyan { background: #e0f2fe; color: #0369a1; border-color: #7dd3fc; }
-    .reward { font-weight: 800; font-size: 1.05rem; color: var(--green); }
+    .cta-box h2 { font-size: 1.65rem; margin-bottom: 8px; }
+    .cta-box p { opacity: 0.92; margin-bottom: 20px; font-size: 0.98rem; }
+    .cta-box .btn-white { background: #ffffff; color: #0f172a; }
 
-    .btn {
-      padding: 8px 13px; border: none; border-radius: 10px; font-weight: 700;
-      font-size: 0.8rem; cursor: pointer; font-family: inherit;
-    }
-    .btn-primary { background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #ffffff; }
-    .btn-green { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
-    .btn-red { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
-    .btn-amber { background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; }
-    .btn-ghost { background: #f8fafc; color: #334155; border: 1px solid #cbd5e1; }
-
-    label { display: block; font-size: 0.78rem; color: #334155; font-weight: 600; margin-bottom: 5px; }
-    input, select, textarea {
-      width: 100%; padding: 9px 12px; border-radius: 10px; border: 1px solid #cbd5e1;
-      background: #f8fafc; color: var(--text); font-family: inherit; font-size: 0.88rem;
-      margin-bottom: 11px; outline: none;
-    }
-    input:focus, select:focus, textarea:focus { border-color: var(--accent); background: #ffffff; }
-    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-
-    .check-row {
-      display: flex; align-items: center; gap: 8px; padding: 10px 12px;
-      background: #fefce8; border: 1px solid #fde047;
-      border-radius: 10px; margin-bottom: 12px; font-size: 0.84rem; cursor: pointer; color: #713f12;
-    }
-    .check-row input { width: 16px; height: 16px; margin: 0; accent-color: var(--gold); }
-
-    .cost-box {
-      background: #f0f9ff; border: 1px solid #bae6fd;
-      border-radius: 12px; padding: 12px; font-size: 0.84rem; margin-bottom: 12px; color: #0f172a;
-    }
-    .cost-box div { display: flex; justify-content: space-between; margin-bottom: 4px; }
-    .cost-total { font-weight: 800; color: #0369a1; border-top: 1px solid #bae6fd; padding-top: 6px; margin-top: 4px; }
-
-    .streak-days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin: 10px 0 12px; }
-    .day-box {
-      text-align: center; padding: 8px 4px; border-radius: 9px; font-size: 0.72rem; font-weight: 700;
-      background: #f1f5f9; border: 1px solid #cbd5e1; color: #64748b;
-    }
-    .day-box.done { background: #dcfce7; border-color: #86efac; color: #166534; }
-
-    .lb-row {
+    footer {
+      margin-top: 44px; padding-top: 20px; border-top: 1px solid var(--border);
       display: flex; justify-content: space-between; align-items: center;
-      padding: 8px 10px; border-radius: 10px; background: #f8fafc; border: 1px solid var(--border);
-      margin-bottom: 6px; font-size: 0.83rem; color: var(--text);
+      flex-wrap: wrap; gap: 12px; font-size: 0.84rem; color: var(--muted);
     }
-    .alert-item {
-      font-size: 0.8rem; color: #334155; padding: 9px 11px;
-      border-left: 3px solid var(--accent); background: #f8fafc; border-top: 1px solid var(--border); border-right: 1px solid var(--border); border-bottom: 1px solid var(--border);
-      border-radius: 0 8px 8px 0; margin-bottom: 7px;
-    }
-
-    .ref-box {
-      display: flex; gap: 8px; align-items: center;
-      background: #f8fafc; border: 1px solid #cbd5e1;
-      border-radius: 10px; padding: 8px 10px; font-size: 0.8rem; color: #334155;
-    }
-    .hidden { display: none !important; }
-    .empty { color: var(--muted); font-size: 0.85rem; padding: 10px 0; }
-    .toast {
-      position: fixed; bottom: 22px; right: 22px; padding: 12px 18px;
-      background: #0f172a; border: 1px solid #38bdf8;
-      color: #f8fafc; border-radius: 12px; font-size: 0.84rem; font-weight: 600;
-      box-shadow: 0 12px 30px rgba(15,23,42,0.22); z-index: 99;
-    }
+    footer a { color: #475569; text-decoration: none; }
+    footer a:hover { color: var(--accent); }
   </style>
 </head>
 <body>
-  <div class="app">
+  <div class="wrap">
     <header>
-      <div class="brand">
-        <span class="dot"></span>
-        <span>TASKMINTRA</span>
-        <span class="badge-mvp">taskmintra.in • INR & UPI</span>
-      </div>
-      <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
-        <div class="mode-switch">
-          <button class="mode-btn active" data-view="earner">Earner</button>
-          <button class="mode-btn" data-view="advertiser">Advertiser</button>
-        </div>
-        <div id="authArea" style="display:flex; align-items:center; gap:8px;">
-          <a href="auth.html" class="btn btn-ghost" style="text-decoration:none;">Sign In</a>
-          <a href="auth.html?mode=signup" class="btn btn-primary" style="text-decoration:none;">Sign Up</a>
-        </div>
+      <a class="brand" href="index.html"><span class="dot"></span><span>TASKMINTRA</span></a>
+      <div class="nav-actions">
+        <a href="auth.html" class="btn btn-ghost">Sign In</a>
+        <a href="auth.html?mode=signup" class="btn btn-primary">Sign Up</a>
       </div>
     </header>
 
+    <section class="hero">
+      <span class="pill">India's Micro-Task & Creator Engagement Marketplace</span>
+      <h1>Complete Simple Tasks.<br/><span class="grad">Earn Real Cash via UPI.</span></h1>
+      <p>Join real Indian creators & advertisers on <strong>TaskMintra</strong>. Earn daily by completing verified Instagram, YouTube & Telegram tasks — or launch real-user campaigns in seconds.</p>
+      <div class="hero-cta">
+        <a href="auth.html?mode=signup" class="btn btn-primary btn-lg">Start Earning Free →</a>
+        <a href="auth.html" class="btn btn-ghost btn-lg">Launch a Campaign</a>
+      </div>
+    </section>
+
     <section class="stats">
-      <div class="stat-card">
-        <div class="stat-label">Available Balance (Unified)</div>
-        <div class="stat-value" id="statAvail">₹145.00</div>
-        <div class="stat-sub">Ready for UPI • indianvipsmm.com</div>
+      <div class="card" style="text-align:center;">
+        <div class="stat-num">₹100 Min</div>
+        <div class="stat-lbl">Fast UPI Withdrawals</div>
       </div>
-      <div class="stat-card">
-        <div class="stat-label">Pending (24h Auto-Approve)</div>
-        <div class="stat-value" id="statPending">₹0.00</div>
-        <div class="stat-sub" id="statPendingSub">No pending tasks</div>
+      <div class="card" style="text-align:center;">
+        <div class="stat-num">24 Hours</div>
+        <div class="stat-lbl">Task Verification & Auto-Approve</div>
       </div>
-      <div class="stat-card">
-        <div class="stat-label">Advertiser Wallet</div>
-        <div class="stat-value" id="statAdWallet">₹3,500.00</div>
-        <div class="stat-sub">Synced with Main SMM Panel</div>
-      </div>
-      <a href="trust-score.html" class="stat-card" style="text-decoration:none; color:inherit; display:block; transition:border-color 0.15s ease;" onmouseover="this.style.borderColor='rgba(56,189,248,0.65)'" onmouseout="this.style.borderColor='rgba(148,163,184,0.16)'">
-        <div class="stat-label" style="display:flex; justify-content:space-between;"><span>Trust Score & Level</span><span style="color:#7dd3fc;">How it works →</span></div>
-        <div class="stat-value" id="statLevel">Silver • 86%</div>
-        <div class="progress-track"><div class="progress-fill" id="trustBar" style="width:86%"></div></div>
-      </a>
-    </section>
-
-    <!-- EARNER VIEW -->
-    <section id="view-earner" class="grid-2">
-      <div>
-        <div class="card">
-          <h2>
-            <span>Available Tasks Marketplace</span>
-            <span class="pill cyan" id="taskCountPill">6 live</span>
-          </h2>
-          <div id="taskList"></div>
-        </div>
-
-        <div class="card">
-          <h2>My Task History & Disputes</h2>
-          <div id="earnerHistory"></div>
-        </div>
-      </div>
-
-      <div>
-        <div class="card">
-          <h2>
-            <span>Daily Streak Bonus</span>
-            <span class="pill green" id="streakBadge">6 / 7 Days</span>
-          </h2>
-          <p style="font-size:0.78rem; color:var(--muted); margin-bottom:8px;">
-            Complete <strong style="color:#e2e8f0;">at least 1 verified task daily</strong> (missing 1 day resets to D1):
-          </p>
-          <div class="streak-days" id="streakDays"></div>
-          <div style="font-size:0.76rem; color:#334155; background:#f8fafc; border:1px solid var(--border); border-radius:10px; padding:9px 11px; margin-bottom:10px; line-height:1.5;">
-            • <strong>Day 3 Milestone:</strong> +₹5 bonus<br/>
-            • <strong>Day 7 Jackpot:</strong> +₹20 bonus + <strong>+3% Trust Score</strong><br/>
-            • <strong>Total / Week:</strong> ₹25 extra (added to Available Balance)
-          </div>
-          <button class="btn btn-primary" style="width:100%;" id="claimStreakBtn">Claim Day 7 Bonus (+₹20)</button>
-        </div>
-
-        <div class="card">
-          <h2>Withdraw to UPI</h2>
-          <label for="upiId">Your UPI ID</label>
-          <input id="upiId" type="text" placeholder="yourname@okaxis / @ybl" />
-          <label for="withdrawAmt">Amount (Min ₹100)</label>
-          <input id="withdrawAmt" type="number" min="100" value="100" />
-          <button class="btn btn-primary" style="width:100%;" id="withdrawBtn">Request UPI Payout</button>
-        </div>
-
-        <div class="card">
-          <h2>Weekly Top Earners</h2>
-          <div class="lb-row"><span>1. @rohit_tech (Gold)</span><strong style="color:var(--gold)">₹4,820</strong></div>
-          <div class="lb-row"><span>2. @priya_reels (Gold)</span><strong style="color:var(--green)">₹3,910</strong></div>
-          <div class="lb-row"><span>3. @arjun_ind (Silver)</span><strong style="color:#7dd3fc">₹2,640</strong></div>
-        </div>
-
-        <div class="card">
-          <h2>
-            <span>Refer & Earn Program</span>
-            <span class="pill amber">COMING SOON</span>
-          </h2>
-          <div style="background:rgba(245,158,11,0.08); border:1px dashed rgba(245,158,11,0.45); border-radius:12px; padding:16px; text-align:center; margin-bottom:12px;">
-            <div style="font-size:1.05rem; font-weight:800; color:#fcd34d; margin-bottom:4px;">Launching Very Soon</div>
-            <p style="font-size:0.82rem; color:var(--muted);">Earn <strong>₹15 + 5% lifetime commission</strong> per verified referral once live. Rules & terms are finalized below.</p>
-          </div>
-          <details style="background:rgba(2,6,23,0.58); border:1px solid var(--border); border-radius:10px; padding:10px 12px; font-size:0.78rem; color:#cbd5e1;">
-            <summary style="cursor:pointer; font-weight:700; color:#bae6fd;">Preview Rules, Regulations & Terms</summary>
-            <ul style="padding-left:16px; margin-top:6px; line-height:1.55; color:var(--muted);">
-              <li><strong style="color:#e2e8f0;">₹15 Sign-up Bonus:</strong> Credited only after your friend completes <strong>3 verified tasks</strong>.</li>
-              <li><strong style="color:#e2e8f0;">5% Lifetime Commission:</strong> Earned on every approved task completed by your verified referral.</li>
-              <li><strong style="color:#e2e8f0;">Strictly 1 Account / Device / UPI:</strong> Self-referrals, duplicate accounts, or VPN use result in permanent ban.</li>
-              <li><strong style="color:#e2e8f0;">24h Verification Hold:</strong> Bonuses undergo fraud review before moving to Available Balance.</li>
-              <li><strong style="color:#e2e8f0;">UPI Payout Rule:</strong> Withdrawable once total Available Balance reaches <strong>₹100</strong>.</li>
-            </ul>
-          </details>
-        </div>
+      <div class="card" style="text-align:center;">
+        <div class="stat-num">UPI + USDT</div>
+        <div class="stat-lbl">Instant Advertiser Deposits (2328.io)</div>
       </div>
     </section>
 
-    <!-- ADVERTISER VIEW -->
-    <section id="view-advertiser" class="grid-2 hidden">
+    <h2 class="section-title">How TaskMintra Works (Simple & Automated)</h2>
+    <section class="grid-3">
       <div class="card">
-        <h2>Launch Targeted Campaign</h2>
-        <div class="row-2">
-          <div>
-            <label for="campType">Task Category</label>
-            <select id="campType">
-              <option value="Instagram Followers">Instagram Followers</option>
-              <option value="YouTube Subscribers">YouTube Subscribers</option>
-              <option value="YouTube Watch Hours">YouTube Watch Hours</option>
-              <option value="Telegram Members">Telegram Members</option>
-            </select>
-          </div>
-          <div>
-            <label for="campRegion">Target Audience / Region</label>
-            <select id="campRegion">
-              <option value="India">India</option>
-            </select>
-          </div>
-        </div>
-        <label for="campTitle">Campaign Title</label>
-        <input id="campTitle" type="text" value="Test our Caption Generator & share 1 screenshot" />
-        <label for="campLink">Target URL</label>
-        <input id="campLink" type="text" value="https://indianvipsmm.com" />
-        <label for="campInst">Verification Instructions</label>
-        <textarea id="campInst" rows="2">Visit page for 30 sec and submit username + unique screenshot ID.</textarea>
-        <div class="row-2">
-          <div>
-            <label for="campReward">Reward per User (₹) <span id="minRewardHint" style="color:#0284c7;">(Min ₹5)</span></label>
-            <input id="campReward" type="number" min="5" value="10" />
-          </div>
-          <div>
-            <label for="campQty">Total Users Needed</label>
-            <input id="campQty" type="number" min="5" value="20" />
-          </div>
-        </div>
-        <label class="check-row">
-          <input type="checkbox" id="campFeatured" />
-          <span><strong>Pin as Featured Campaign (+₹199)</strong> — Top position & gold badge</span>
-        </label>
-        <div class="cost-box" id="costPreview"></div>
-        <button class="btn btn-primary" style="width:100%;" id="createCampBtn">Launch Campaign Live</button>
+        <div class="step-num">STEP 01</div>
+        <h3>Create a Free Account</h3>
+        <p>Sign up in 10 seconds with your email or Google account — no setup fee required.</p>
       </div>
-
-      <div>
-        <div class="card">
-          <h2>Add Funds (UPI & USDT Crypto)</h2>
-          <p style="font-size:0.82rem; color:var(--muted); margin-bottom:10px;">Add funds once via <strong>UPI</strong> or automatic <strong>USDT (2328.io)</strong> — synced with your Main SMM Panel & Tasks wallet.</p>
-          <label for="depositMethod">Payment Method</label>
-          <select id="depositMethod">
-            <option value="UPI">UPI (Razorpay / Cashfree — INR)</option>
-            <option value="USDT">USDT Crypto (2328.io Auto-Gateway)</option>
-          </select>
-          <label for="addFundAmt" id="depositAmtLabel">Deposit Amount (₹)</label>
-          <input id="addFundAmt" type="number" min="100" value="1000" />
-          <div id="cryptoPreview" class="hidden" style="font-size:0.8rem; color:#0369a1; background:#f0f9ff; border:1px solid #bae6fd; border-radius:10px; padding:8px 10px; margin-bottom:10px;">
-            Auto-converted at <strong>1 USDT ≈ ₹88</strong> via <strong>2328.io</strong> webhook → <strong id="cryptoInrVal">₹880.00</strong> credited
-          </div>
-          <button class="btn btn-green" style="width:100%;" id="addFundBtn">+ Add Funds via UPI</button>
-        </div>
-
-        <div class="card">
-          <h2>Live Campaign Tracker</h2>
-          <div id="adTracker"></div>
-        </div>
+      <div class="card">
+        <div class="step-num">STEP 02</div>
+        <h3>Pick Simple Tasks</h3>
+        <p>Follow an Instagram page, subscribe on YouTube, watch a video, or join Telegram — upload quick proof.</p>
+      </div>
+      <div class="card">
+        <div class="step-num">STEP 03</div>
+        <h3>Get Paid via UPI</h3>
+        <p>Once verified (within 24h), rewards hit your wallet. Withdraw straight to any UPI ID from ₹100.</p>
       </div>
     </section>
 
-    <!-- Admin panel moved to dedicated protected page: admin.html -->
+    <h2 class="section-title">Supported Task Categories</h2>
+    <section class="grid-4">
+      <div class="card"><h3>Instagram Followers</h3><p>Follow real pages & share Reels. Checked with AI/OCR + duplicate screenshot filter.</p></div>
+      <div class="card"><h3>YouTube Subscribers</h3><p>Subscribe to channels & enable bell. Verified via YouTube OAuth API or proof screenshot.</p></div>
+      <div class="card"><h3>YouTube Watch Hours</h3><p>Watch videos completely without skipping. Verified via end-screen progress screenshot.</p></div>
+      <div class="card"><h3>Telegram Members</h3><p>Join active community channels. Verified with username & duplicate proof protection.</p></div>
+    </section>
 
-    <footer style="margin-top:28px; padding-top:18px; border-top:1px solid var(--border); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; font-size:0.82rem; color:var(--muted);">
-      <span>© 2026 <strong>TaskMintra</strong> (taskmintra.in) • Powered by IndianVIPSMM</span>
-      <div style="display:flex; gap:14px; flex-wrap:wrap;">
-        <a href="legal.html#terms" style="color:#475569; text-decoration:none;">Terms</a>
-        <a href="legal.html#privacy" style="color:#475569; text-decoration:none;">Privacy</a>
-        <a href="legal.html#refund" style="color:#475569; text-decoration:none;">Refund Policy</a>
-        <a href="legal.html#contact" style="color:#475569; text-decoration:none;">Contact</a>
-        <a href="trust-score.html" style="color:#0284c7; text-decoration:none; font-weight:600;">Trust Score Rules</a>
+    <!-- Subtle Developer / Coding Theme Block -->
+    <section style="margin-top:46px; background:#0f172a; color:#e2e8f0; border-radius:20px; padding:26px; border:1px solid #1e293b; box-shadow:0 12px 30px rgba(15,23,42,0.16);">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+        <div>
+          <div style="font-size:0.74rem; color:#38bdf8; font-weight:700; letter-spacing:0.06em; text-transform:uppercase;">Automation Engine</div>
+          <h3 style="font-size:1.18rem; color:#f8fafc; margin-top:2px;">Smart Verification &amp; Instant Payouts</h3>
+        </div>
+        <span style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:0.75rem; color:#86efac; background:rgba(34,197,94,0.12); border:1px solid rgba(34,197,94,0.35); padding:4px 10px; border-radius:999px;">● system.status = "online"</span>
+      </div>
+      <pre style="margin:0; padding:16px; border-radius:12px; background:#020617; border:1px solid #1e293b; overflow-x:auto; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:0.84rem; line-height:1.6; color:#cbd5e1;"><span style="color:#7dd3fc;">const</span> task = <span style="color:#fde047;">verifyTask</span>({
+  platform: <span style="color:#86efac;">"instagram"</span>,
+  proofCheck: <span style="color:#86efac;">"ai_ocr + sha256_dedupe"</span>,
+  payout: <span style="color:#86efac;">"UPI (min ₹100)"</span>,
+  deposits: [<span style="color:#86efac;">"UPI"</span>, <span style="color:#86efac;">"USDT via 2328.io"</span>]
+});
+<span style="color:#94a3b8;">// → { verified: true, reward: "credited", trustScore: "+4%" }</span></pre>
+    </section>
+
+    <section class="cta-box">
+      <h2>Ready to grow or earn today?</h2>
+      <p>Create your free TaskMintra account in under 15 seconds.</p>
+      <a href="auth.html?mode=signup" class="btn btn-white btn-lg">Create Free Account →</a>
+    </section>
+
+    <footer>
+      <span>© 2026 <strong>TaskMintra</strong> (taskmintra.in)</span>
+      <div style="display:flex; gap:16px; flex-wrap:wrap;">
+        <a href="legal.html#terms">Terms</a>
+        <a href="legal.html#privacy">Privacy</a>
+        <a href="legal.html#refund">Refund Policy</a>
+        <a href="legal.html#contact">Contact</a>
+        <a href="trust-score.html">Trust Score Rules</a>
       </div>
     </footer>
   </div>
-
-  <!-- Proof Modal -->
-  <div id="proofModal" class="hidden" style="position:fixed; inset:0; background:rgba(0,0,0,0.74); display:flex; align-items:center; justify-content:center; padding:16px; z-index:50;">
-    <div class="card" style="width:100%; max-width:450px; margin:0;">
-      <h2 id="modalTitle">Submit Task Proof</h2>
-      <p id="modalInst" style="font-size:0.84rem; color:#334155; white-space:pre-line; line-height:1.55; background:#f8fafc; border:1px solid var(--border); border-radius:10px; padding:10px 12px; margin-bottom:12px;"></p>
-      <a id="modalTaskLink" href="#" target="_blank" rel="noopener" class="btn btn-green" style="display:block; text-align:center; text-decoration:none; margin-bottom:12px;">Open Task Link ↗</a>
-      <label for="proofUser">Your Handle / Username</label>
-      <input id="proofUser" type="text" placeholder="@nitish_creator" value="@nitish_creator" />
-      <label for="proofNote">Screenshot File / Hash ID (try reusing same name to test AI Flag!)</label>
-      <input id="proofNote" type="text" placeholder="proof_unique_01.jpg" value="proof_unique_01.jpg" />
-      <div style="display:flex; gap:10px;">
-        <button class="btn btn-ghost" style="flex:1;" id="cancelModalBtn">Cancel</button>
-        <button class="btn btn-primary" style="flex:1;" id="submitProofBtn">Submit Proof</button>
-      </div>
-    </div>
-  </div>
-
-  <div id="toast" class="toast hidden"></div>
-
-  <script>
-    const FEE_RATE = 0.25;
-    const FEATURED_FEE = 199;
-    const state = {
-      avail: 145,
-      pending: 0,
-      adWallet: 3500,
-      totalDeposits: 3500,
-      profitEarned: 875,
-      paidOut: 0,
-      done: 6,
-      trust: 86,
-      streak: 6,
-      streakClaimed: false,
-      activeRegion: "All India",
-      seenHashes: new Set(),
-      tasks: [
-        { id: 1, type: "Instagram Followers", region: "India", featured: true, title: "Follow @indianvipsmm on Instagram", link: "https://instagram.com/indianvipsmm", inst: "1. Open @indianvipsmm & click Follow + like latest Reel.\n2. Submit your Instagram @username + clear profile screenshot.\n3. Verification: AI/OCR checks Follow button + SHA-256 duplicate block (stay followed or Trust Score drops).", reward: 10, left: 45, total: 60 },
-        { id: 2, type: "Instagram Followers", region: "India", featured: true, title: "Share @indianvipsmm Reel to Your Story", link: "https://instagram.com/indianvipsmm", inst: "1. Open @indianvipsmm & share any Reel to your IG Story for 24h.\n2. Submit your @username + story screenshot.\n3. Verification: AI/OCR & duplicate screenshot check before approval.", reward: 15, left: 32, total: 40 },
-        { id: 3, type: "Website Review", region: "India", featured: false, title: "Explore indianvipsmm.com & Screenshot Services", link: "https://indianvipsmm.com", inst: "1. Visit indianvipsmm.com for 45 seconds & open any category.\n2. Submit screenshot proof.\n3. Verification: Timestamp & duplicate screenshot hash check.", reward: 12, left: 50, total: 60 },
-        { id: 4, type: "YouTube Subscribers", region: "India", featured: false, title: "Subscribe to Official YouTube Channel + Bell Icon", link: "https://youtube.com", inst: "1. Open channel, click Subscribe & enable Bell icon.\n2. Submit screenshot showing 'Subscribed' + your YouTube handle.\n3. Verification: Auto-verified via YouTube Data API v3 (OAuth) or AI/OCR screenshot check + 7-day retention check.", reward: 12, left: 38, total: 50 },
-        { id: 5, type: "YouTube Watch Hours", region: "India", featured: false, title: "Watch Full 5-Min Video Without Skipping", link: "https://youtube.com", inst: "1. Watch the full 5-min video without skipping.\n2. Upload end-screen screenshot clearly showing completed progress bar.\n3. Verification: AI/OCR watch-progress check + duplicate screenshot block.", reward: 18, left: 26, total: 40 },
-        { id: 6, type: "Telegram Members", region: "India", featured: false, title: "Join Official Telegram Updates Channel", link: "https://t.me", inst: "1. Join channel & keep notifications active.\n2. Submit your Telegram @username + joined screenshot.\n3. Verification: Member check + duplicate proof hash filter.", reward: 8, left: 82, total: 100 }
-      ],
-      submissions: [],
-      history: [],
-      disputes: [],
-      alerts: ["Bot online • Connected to @TaskMintraAdminBot (Demo)"]
-    };
-    let activeTaskId = null;
-
-    function pushAlert(text) {
-      const ts = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-      state.alerts.unshift(`[${ts}] ${text}`);
-      renderAdmin();
-    }
-
-    function showToast(msg) {
-      const t = document.getElementById("toast");
-      t.textContent = msg;
-      t.classList.remove("hidden");
-      setTimeout(() => t.classList.add("hidden"), 2600);
-    }
-
-    function levelName() {
-      if (state.trust >= 92) return "Gold";
-      if (state.trust >= 75) return "Silver";
-      return "Bronze";
-    }
-
-    function updateStats() {
-      document.getElementById("statAvail").textContent = `₹${state.avail.toFixed(2)}`;
-      document.getElementById("statPending").textContent = `₹${state.pending.toFixed(2)}`;
-      document.getElementById("statPendingSub").textContent = state.submissions.length ? `${state.submissions.length} pending • Auto-approves in 24h` : "No pending tasks";
-      document.getElementById("statAdWallet").textContent = `₹${state.adWallet.toFixed(2)}`;
-      document.getElementById("statLevel").textContent = `${levelName()} • ${state.trust}%`;
-      document.getElementById("trustBar").style.width = `${state.trust}%`;
-      const adminBadgeEl = document.getElementById("adminBadge");
-      if (adminBadgeEl) adminBadgeEl.textContent = state.submissions.length + state.disputes.length;
-      const admDep = document.getElementById("admDeposits");
-      if (admDep) {
-        admDep.textContent = `₹${state.totalDeposits.toFixed(0)}`;
-        document.getElementById("admProfit").textContent = `₹${state.profitEarned.toFixed(0)}`;
-        document.getElementById("admLiability").textContent = `₹${(state.avail + state.pending).toFixed(0)}`;
-        document.getElementById("admPaidOut").textContent = `₹${state.paidOut.toFixed(0)}`;
-        document.getElementById("admCampaignCount").textContent = `${state.tasks.length} Active Campaigns`;
-      }
-    }
-
-    function renderStreak() {
-      const days = ["D1", "D2", "D3", "D4", "D5", "D6", "D7"];
-      document.getElementById("streakDays").innerHTML = days.map((d, i) => `
-        <div class="day-box ${i < state.streak ? 'done' : ''}">${d}</div>
-      `).join("");
-      document.getElementById("streakBadge").textContent = `${state.streak} / 7 Days`;
-      const btn = document.getElementById("claimStreakBtn");
-      btn.disabled = state.streakClaimed;
-      btn.textContent = state.streakClaimed ? "Day 7 Bonus Claimed ✓" : "Claim Day 7 Bonus (+₹20)";
-    }
-
-    function renderTasks() {
-      const filtered = [...state.tasks]
-        .sort((a, b) => Number(b.featured) - Number(a.featured));
-
-      document.getElementById("taskCountPill").textContent = `${filtered.length} live`;
-      document.getElementById("taskList").innerHTML = filtered.map(t => `
-        <div class="task-item ${t.featured ? 'featured' : ''}" onclick="openProof(${t.id})" style="cursor:pointer;">
-          <div class="task-meta">
-            <div class="task-title">
-              ${t.featured ? '<span class="pill featured">★ FEATURED</span>' : ''}
-              <span class="pill">${t.type}</span>
-              ${t.title}
-            </div>
-            <div style="margin-top:6px;">
-              <span style="display:inline-block; padding:4px 10px; border-radius:8px; background:#e0f2fe; border:1px solid #7dd3fc; color:#0369a1; font-size:0.8rem; font-weight:800;">
-                ${t.left} / ${t.total} Slots Available
-              </span>
-              <span style="font-size:0.74rem; color:var(--muted); margin-left:8px;">Click to view rules →</span>
-            </div>
-          </div>
-          <div style="display:flex; align-items:center; gap:12px;">
-            <span class="reward">₹${t.reward}</span>
-            <button class="btn btn-primary" onclick="event.stopPropagation(); openProof(${t.id})">Do Task</button>
-          </div>
-        </div>
-      `).join("");
-
-      document.getElementById("adTracker").innerHTML = state.tasks.map(t => {
-        const done = t.total - t.left;
-        const pct = Math.round((done / Math.max(t.total, 1)) * 100);
-        return `
-          <div style="margin-bottom:12px;">
-            <div style="display:flex; justify-content:space-between; font-size:0.82rem; margin-bottom:3px;">
-              <span>${t.featured ? '★ ' : ''}${t.title}</span>
-              <strong>${done}/${t.total}</strong>
-            </div>
-            <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
-          </div>
-        `;
-      }).join("");
-    }
-
-    function renderHistory() {
-      const el = document.getElementById("earnerHistory");
-      if (!state.history.length) {
-        el.innerHTML = `<div class="empty">Complete a task to see live approval status & dispute option.</div>`;
-        return;
-      }
-      el.innerHTML = state.history.map(h => `
-        <div class="task-item">
-          <div class="task-meta">
-            <div class="task-title">
-              <span class="pill ${h.status === 'approved' ? 'green' : h.status === 'rejected' ? 'red' : 'amber'}">${h.status.toUpperCase()}</span>
-              ${h.taskTitle}
-            </div>
-            <div class="task-sub">Proof: ${h.proof} • Reward: ₹${h.reward} ${h.status === 'pending' ? '• Auto-approves in 23h 59m' : ''}</div>
-          </div>
-          ${h.status === 'rejected' && !h.appealed ? `<button class="btn btn-amber" onclick="openDispute(${h.id})">Raise Dispute</button>` : ''}
-          ${h.appealed ? `<span class="pill amber">Appeal Open</span>` : ''}
-        </div>
-      `).join("");
-    }
-
-    function renderAdmin() {
-      const q = document.getElementById("adminQueue");
-      if (!q) return;
-      q.innerHTML = !state.submissions.length
-        ? `<div class="empty">No pending submissions. Do a task in Earner mode to test AI Duplicate Check!</div>`
-        : state.submissions.map(s => `
-          <div class="task-item">
-            <div class="task-meta">
-              <div class="task-title">
-                <span class="pill ${s.duplicate ? 'red' : 'green'}">${s.duplicate ? '⚠ DUPLICATE FLAG' : 'AI SAFE'}</span>
-                ${s.taskTitle}
-              </div>
-              <div class="task-sub">User: ${s.user} • Proof: ${s.proof} • Payout: ₹${s.reward}</div>
-            </div>
-            <div style="display:flex; gap:7px;">
-              <button class="btn btn-green" onclick="reviewSub(${s.id}, true)">Approve</button>
-              <button class="btn btn-red" onclick="reviewSub(${s.id}, false)">Reject</button>
-            </div>
-          </div>
-        `).join("");
-
-      const dq = document.getElementById("disputeQueue");
-      dq.innerHTML = !state.disputes.length
-        ? `<div class="empty">No open dispute tickets.</div>`
-        : state.disputes.map(d => `
-          <div class="task-item">
-            <div class="task-meta">
-              <div class="task-title"><span class="pill amber">APPEAL</span>${d.taskTitle}</div>
-              <div class="task-sub">User: ${d.user} • Proof: ${d.proof} • Payout: ₹${d.reward}</div>
-            </div>
-            <div style="display:flex; gap:7px;">
-              <button class="btn btn-green" onclick="resolveDispute(${d.id}, true)">Re-Approve</button>
-              <button class="btn btn-red" onclick="resolveDispute(${d.id}, false)">Close</button>
-            </div>
-          </div>
-        `).join("");
-
-      document.getElementById("telegramLog").innerHTML = state.alerts.slice(0, 8).map(a => `<div class="alert-item">${a}</div>`).join("");
-    }
-
-    function updateCostPreview() {
-      const r = Math.max(0, Number(document.getElementById("campReward").value) || 0);
-      const q = Math.max(0, Number(document.getElementById("campQty").value) || 0);
-      const feat = document.getElementById("campFeatured").checked ? FEATURED_FEE : 0;
-      const sub = r * q;
-      const fee = sub * FEE_RATE;
-      const total = sub + fee + feat;
-      document.getElementById("costPreview").innerHTML = `
-        <div><span>Earner Payouts (${q} × ₹${r})</span><span>₹${sub.toFixed(2)}</span></div>
-        <div><span>Platform Commission (25%)</span><span>₹${fee.toFixed(2)}</span></div>
-        ${feat ? `<div><span>Featured Pin Upgrade</span><span>₹${feat.toFixed(2)}</span></div>` : ''}
-        <div class="cost-total"><span>Total Campaign Cost</span><span>₹${total.toFixed(2)}</span></div>
-      `;
-    }
-
-    window.openProof = (id) => {
-      const t = state.tasks.find(x => x.id === id);
-      if (!t || t.left <= 0) return;
-      activeTaskId = id;
-      document.getElementById("modalTitle").textContent = t.title;
-      document.getElementById("modalInst").textContent = `${t.inst} (Reward: ₹${t.reward})`;
-      const linkBtn = document.getElementById("modalTaskLink");
-      if (linkBtn) linkBtn.href = t.link || "https://indianvipsmm.com";
-      document.getElementById("proofModal").classList.remove("hidden");
-    };
-
-    window.reviewSub = (subId, approved) => {
-      const idx = state.submissions.findIndex(s => s.id === subId);
-      if (idx === -1) return;
-      const s = state.submissions.splice(idx, 1)[0];
-      state.pending = Math.max(0, state.pending - s.reward);
-      const h = state.history.find(x => x.id === subId);
-      if (approved) {
-        state.avail += s.reward;
-        state.done += 1;
-        state.trust = Math.min(100, state.trust + 4);
-        if (h) h.status = "approved";
-        pushAlert(`✅ Approved ₹${s.reward} for ${s.user}`);
-        showToast(`Approved! ₹${s.reward} credited & Trust Score increased.`);
-      } else {
-        state.trust = Math.max(20, state.trust - 8);
-        const t = state.tasks.find(x => x.id === s.taskId);
-        if (t) t.left += 1;
-        if (h) h.status = "rejected";
-        pushAlert(`❌ Rejected ${s.user} (${s.duplicate ? 'Duplicate Proof' : 'Invalid'})`);
-        showToast(`Rejected. Earner can raise a dispute ticket.`);
-      }
-      updateStats(); renderTasks(); renderHistory(); renderAdmin();
-    };
-
-    window.openDispute = (id) => {
-      const h = state.history.find(x => x.id === id);
-      if (!h || h.appealed) return;
-      h.appealed = true;
-      state.disputes.unshift({ ...h });
-      pushAlert(`⚠️ Dispute ticket opened by ${h.user} for "${h.taskTitle}"`);
-      renderHistory(); renderAdmin(); updateStats();
-      showToast("Dispute submitted to Admin Verify!");
-    };
-
-    window.resolveDispute = (id, approve) => {
-      const idx = state.disputes.findIndex(d => d.id === id);
-      if (idx === -1) return;
-      const d = state.disputes.splice(idx, 1)[0];
-      const h = state.history.find(x => x.id === id);
-      if (approve) {
-        state.avail += d.reward;
-        state.trust = Math.min(100, state.trust + 5);
-        if (h) { h.status = "approved"; h.appealed = false; }
-        pushAlert(`🛠 Dispute resolved: ₹${d.reward} credited to ${d.user}`);
-        showToast("Dispute approved & balance credited!");
-      } else {
-        if (h) h.appealed = false;
-        pushAlert(`Dispute closed for ${d.user}`);
-        showToast("Dispute closed.");
-      }
-      updateStats(); renderHistory(); renderAdmin();
-    };
-
-    document.querySelectorAll(".mode-btn").forEach(btn => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll(".mode-btn").forEach(b => b.classList.remove("active"));
-        btn.classList.add("active");
-        const v = btn.dataset.view;
-        ["earner", "advertiser"].forEach(k => {
-          const el = document.getElementById(`view-${k}`);
-          if (el) el.classList.toggle("hidden", k !== v);
-        });
-      });
-    });
-
-    // Region filter bar removed per user request (India-only MVP)
-
-    document.getElementById("claimStreakBtn").addEventListener("click", () => {
-      if (state.streakClaimed) return;
-      state.streakClaimed = true;
-      state.streak = 7;
-      state.avail += 20;
-      pushAlert("🔥 Day 7 streak bonus (+₹20) claimed!");
-      updateStats(); renderStreak();
-      showToast("₹20 Streak Bonus added to Available Balance!");
-    });
-
-    document.getElementById("cancelModalBtn").addEventListener("click", () => document.getElementById("proofModal").classList.add("hidden"));
-
-    document.getElementById("submitProofBtn").addEventListener("click", () => {
-      const t = state.tasks.find(x => x.id === activeTaskId);
-      const user = document.getElementById("proofUser").value.trim() || "@demo_user";
-      const proof = document.getElementById("proofNote").value.trim() || "proof.jpg";
-      if (!t) return;
-      const hashKey = proof.toLowerCase();
-      const duplicate = state.seenHashes.has(hashKey);
-      state.seenHashes.add(hashKey);
-      const id = Date.now();
-      t.left = Math.max(0, t.left - 1);
-      state.pending += t.reward;
-      const sub = { id, taskId: t.id, taskTitle: t.title, user, proof, reward: t.reward, duplicate, status: "pending", appealed: false };
-      state.submissions.unshift(sub);
-      state.history.unshift({ ...sub });
-      document.getElementById("proofModal").classList.add("hidden");
-      pushAlert(duplicate ? `🚨 DUPLICATE PROOF flagged for ${user} (${proof})` : `📩 New submission from ${user} for ₹${t.reward}`);
-      updateStats(); renderTasks(); renderHistory(); renderAdmin();
-      showToast(duplicate ? "Submitted — AI flagged as duplicate proof!" : "Submitted! Check Admin Verify tab.");
-    });
-
-    const MIN_REWARDS = {
-      "Instagram Followers": 5,
-      "YouTube Subscribers": 8,
-      "YouTube Watch Hours": 12,
-      "Telegram Members": 4
-    };
-
-    function getMinReward() {
-      const type = document.getElementById("campType").value;
-      return MIN_REWARDS[type] || 5;
-    }
-
-    function syncMinReward() {
-      const min = getMinReward();
-      const input = document.getElementById("campReward");
-      input.min = min;
-      document.getElementById("minRewardHint").textContent = `(Min ₹${min})`;
-      if ((Number(input.value) || 0) < min) input.value = min;
-      updateCostPreview();
-    }
-
-    document.getElementById("campType").addEventListener("change", syncMinReward);
-
-    document.getElementById("createCampBtn").addEventListener("click", () => {
-      const type = document.getElementById("campType").value;
-      const region = document.getElementById("campRegion").value;
-      const title = document.getElementById("campTitle").value.trim();
-      const inst = document.getElementById("campInst").value.trim();
-      const reward = Number(document.getElementById("campReward").value) || 0;
-      const qty = Number(document.getElementById("campQty").value) || 0;
-      const featured = document.getElementById("campFeatured").checked;
-      const minReward = getMinReward();
-      if (reward < minReward) return showToast(`Minimum reward for ${type} is ₹${minReward} per user!`);
-      const total = reward * qty * (1 + FEE_RATE) + (featured ? FEATURED_FEE : 0);
-      if (!title || reward <= 0 || qty <= 0) return showToast("Enter valid campaign details.");
-      if (total > state.adWallet) return showToast("Insufficient Advertiser Wallet balance!");
-      state.adWallet -= total;
-      const feeEarned = reward * qty * FEE_RATE + (featured ? FEATURED_FEE : 0);
-      state.profitEarned += feeEarned;
-      state.tasks.unshift({ id: Date.now(), type, region, featured, title, link: document.getElementById("campLink").value.trim() || "https://indianvipsmm.com", inst, reward, left: qty, total: qty });
-      pushAlert(`New ${featured ? 'FEATURED ' : ''}campaign (${type}): ${title} — ₹${total.toFixed(0)}`);
-      updateStats(); renderTasks();
-      showToast(`Campaign live! Deducted ₹${total.toFixed(2)}.`);
-    });
-
-    const USDT_RATE = 88;
-    const depositMethodEl = document.getElementById("depositMethod");
-    const addFundAmtEl = document.getElementById("addFundAmt");
-    const cryptoPreviewEl = document.getElementById("cryptoPreview");
-    const addFundBtnEl = document.getElementById("addFundBtn");
-
-    function syncDepositUI() {
-      const isUsdt = depositMethodEl.value === "USDT";
-      document.getElementById("depositAmtLabel").textContent = isUsdt ? "Deposit Amount (USDT)" : "Deposit Amount (₹)";
-      cryptoPreviewEl.classList.toggle("hidden", !isUsdt);
-      addFundBtnEl.textContent = isUsdt ? "+ Auto-Deposit USDT (2328.io)" : "+ Add Funds via UPI";
-      if (isUsdt) {
-        addFundAmtEl.min = 5;
-        if ((Number(addFundAmtEl.value) || 0) >= 500) addFundAmtEl.value = 10;
-        const inr = (Number(addFundAmtEl.value) || 0) * USDT_RATE;
-        document.getElementById("cryptoInrVal").textContent = `₹${inr.toFixed(2)}`;
-      } else {
-        addFundAmtEl.min = 100;
-        if ((Number(addFundAmtEl.value) || 0) < 100) addFundAmtEl.value = 1000;
-      }
-    }
-
-    depositMethodEl.addEventListener("change", syncDepositUI);
-    addFundAmtEl.addEventListener("input", () => {
-      if (depositMethodEl.value === "USDT") {
-        const inr = (Number(addFundAmtEl.value) || 0) * USDT_RATE;
-        document.getElementById("cryptoInrVal").textContent = `₹${inr.toFixed(2)}`;
-      }
-    });
-
-    addFundBtnEl.addEventListener("click", () => {
-      const isUsdt = depositMethodEl.value === "USDT";
-      const rawAmt = Number(addFundAmtEl.value) || 0;
-      if (isUsdt) {
-        if (rawAmt < 5) return showToast("Minimum USDT deposit is 5 USDT.");
-        const inr = rawAmt * USDT_RATE;
-        state.adWallet += inr;
-        state.totalDeposits += inr;
-        pushAlert(`🪙 2328.io USDT auto-deposit: ${rawAmt} USDT (₹${inr.toFixed(0)})`);
-        updateStats();
-        showToast(`Credited ${rawAmt} USDT = ₹${inr.toFixed(2)} via 2328.io!`);
-      } else {
-        if (rawAmt < 100) return showToast("Minimum UPI deposit is ₹100.");
-        state.adWallet += rawAmt;
-        state.totalDeposits += rawAmt;
-        pushAlert(`💰 UPI deposit received: +₹${rawAmt.toFixed(2)}`);
-        updateStats();
-        showToast(`Added ₹${rawAmt.toFixed(2)} via UPI to Unified Wallet!`);
-      }
-    });
-
-    document.getElementById("withdrawBtn").addEventListener("click", () => {
-      const upi = document.getElementById("upiId").value.trim();
-      const amt = Number(document.getElementById("withdrawAmt").value) || 0;
-      if (!upi.includes("@")) return showToast("Enter a valid UPI ID.");
-      if (amt < 100) return showToast("Minimum UPI payout is ₹100.");
-      if (amt > state.avail) return showToast("Insufficient Available Balance.");
-      state.avail -= amt;
-      state.paidOut += amt;
-      pushAlert(`🏦 UPI Payout requested: ₹${amt} → ${upi}`);
-      updateStats();
-      showToast(`Payout requested: ₹${amt} → ${upi}`);
-    });
-
-    const copyRefBtn = document.getElementById("copyRefBtn");
-    if (copyRefBtn) {
-      copyRefBtn.addEventListener("click", async () => {
-        try { await navigator.clipboard.writeText("https://taskmintra.in/?ref=TM1042"); } catch {}
-        showToast("Referral link copied!");
-      });
-    }
-
-    ["campReward", "campQty", "campFeatured"].forEach(id => document.getElementById(id).addEventListener("input", updateCostPreview));
-
-    function renderAuthHeader() {
-      const area = document.getElementById("authArea");
-      if (!area) return;
-      const raw = localStorage.getItem("ivip_current_user");
-      if (!raw) return;
-      try {
-        const u = JSON.parse(raw);
-        area.innerHTML = `
-          <span class="pill cyan" style="margin:0; padding:6px 10px;">${u.name}</span>
-          <button class="btn btn-ghost" id="logoutBtn">Logout</button>
-        `;
-        document.getElementById("logoutBtn").addEventListener("click", () => {
-          localStorage.removeItem("ivip_current_user");
-          window.location.reload();
-        });
-      } catch {}
-    }
-
-    // Telegram Mini App auto-init (safe no-op in normal browsers)
-    if (window.Telegram && window.Telegram.WebApp) {
-      window.Telegram.WebApp.ready();
-      window.Telegram.WebApp.expand();
-    }
-
-    renderAuthHeader();
-    updateStats(); renderStreak(); renderTasks(); renderHistory(); renderAdmin(); updateCostPreview();
-  </script>
 </body>
 </html>
