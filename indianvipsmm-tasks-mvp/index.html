@@ -6,6 +6,12 @@
   <title>TaskMintra — Micro-Task & Creator Engagement Marketplace</title>
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#0284c7" />
+  <script>
+    // Require Sign In before accessing the dashboard
+    if (!localStorage.getItem("ivip_current_user")) {
+      window.location.replace("auth.html");
+    }
+  </script>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -194,7 +200,6 @@
         <div class="mode-switch">
           <button class="mode-btn active" data-view="earner">Earner</button>
           <button class="mode-btn" data-view="advertiser">Advertiser</button>
-          <button class="mode-btn" data-view="admin">Admin Verify (<span id="adminBadge">0</span>)</button>
         </div>
         <div id="authArea" style="display:flex; align-items:center; gap:8px;">
           <a href="auth.html" class="btn btn-ghost" style="text-decoration:none;">Sign In</a>
@@ -369,55 +374,7 @@
       </div>
     </section>
 
-    <!-- ADMIN VERIFY VIEW -->
-    <section id="view-admin" class="hidden">
-      <div class="card" style="margin-bottom:16px;">
-        <h2>
-          <span>Admin Profit & Liability Dashboard</span>
-          <span class="pill green">LIVE P&L</span>
-        </h2>
-        <div class="stats" style="margin-bottom:0;">
-          <div class="stat-card" style="background:#f8fafc;">
-            <div class="stat-label">Total Deposits Received</div>
-            <div class="stat-value" id="admDeposits">₹3,500</div>
-            <div class="stat-sub">UPI + USDT (2328.io Auto)</div>
-          </div>
-          <div class="stat-card" style="background:#f0fdf4; border-color:#86efac;">
-            <div class="stat-label" style="color:#166534;">Net Profit Earned</div>
-            <div class="stat-value" id="admProfit" style="color:#16a34a;">₹875</div>
-            <div class="stat-sub" style="color:#15803d;">25% Fee + Featured Pins</div>
-          </div>
-          <div class="stat-card" style="background:#fffbeb; border-color:#fcd34d;">
-            <div class="stat-label" style="color:#92400e;">Payout Liability (Earners)</div>
-            <div class="stat-value" id="admLiability" style="color:#d97706;">₹145</div>
-            <div class="stat-sub" style="color:#b45309;">Available + Pending Owed</div>
-          </div>
-          <div class="stat-card" style="background:#f0f9ff; border-color:#bae6fd;">
-            <div class="stat-label" style="color:#0369a1;">Total Paid Out</div>
-            <div class="stat-value" id="admPaidOut" style="color:#0284c7;">₹0</div>
-            <div class="stat-sub" id="admCampaignCount">6 Active Campaigns</div>
-          </div>
-        </div>
-      </div>
-
-      <div class="grid-2">
-        <div>
-          <div class="card">
-            <h2>Pending Submissions (AI Duplicate Check)</h2>
-            <div id="adminQueue"></div>
-          </div>
-          <div class="card">
-            <h2>Dispute / Appeal Tickets</h2>
-            <div id="disputeQueue"></div>
-          </div>
-        </div>
-        <div class="card">
-          <h2>Telegram Admin Alert Feed (Live)</h2>
-          <p style="font-size:0.78rem; color:var(--muted); margin-bottom:10px;">Connected to Admin Bot webhook in production.</p>
-          <div id="telegramLog"></div>
-        </div>
-      </div>
-    </section>
+    // Admin panel moved to dedicated protected page: admin.html
 
     <footer style="margin-top:28px; padding-top:18px; border-top:1px solid var(--border); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; font-size:0.82rem; color:var(--muted);">
       <span>© 2026 <strong>TaskMintra</strong> (taskmintra.in) • Powered by IndianVIPSMM</span>
@@ -507,7 +464,8 @@
       document.getElementById("statAdWallet").textContent = `₹${state.adWallet.toFixed(2)}`;
       document.getElementById("statLevel").textContent = `${levelName()} • ${state.trust}%`;
       document.getElementById("trustBar").style.width = `${state.trust}%`;
-      document.getElementById("adminBadge").textContent = state.submissions.length + state.disputes.length;
+      const adminBadgeEl = document.getElementById("adminBadge");
+      if (adminBadgeEl) adminBadgeEl.textContent = state.submissions.length + state.disputes.length;
       const admDep = document.getElementById("admDeposits");
       if (admDep) {
         admDep.textContent = `₹${state.totalDeposits.toFixed(0)}`;
@@ -594,6 +552,7 @@
 
     function renderAdmin() {
       const q = document.getElementById("adminQueue");
+      if (!q) return;
       q.innerHTML = !state.submissions.length
         ? `<div class="empty">No pending submissions. Do a task in Earner mode to test AI Duplicate Check!</div>`
         : state.submissions.map(s => `
@@ -715,7 +674,10 @@
         document.querySelectorAll(".mode-btn").forEach(b => b.classList.remove("active"));
         btn.classList.add("active");
         const v = btn.dataset.view;
-        ["earner", "advertiser", "admin"].forEach(k => document.getElementById(`view-${k}`).classList.toggle("hidden", k !== v));
+        ["earner", "advertiser"].forEach(k => {
+          const el = document.getElementById(`view-${k}`);
+          if (el) el.classList.toggle("hidden", k !== v);
+        });
       });
     });
 
