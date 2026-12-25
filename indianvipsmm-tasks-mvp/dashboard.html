@@ -692,24 +692,48 @@
 
     document.getElementById("cancelModalBtn").addEventListener("click", () => document.getElementById("proofModal").classList.add("hidden"));
 
-    document.getElementById("submitProofBtn").addEventListener("click", () => {
+    document.getElementById("submitProofBtn").addEventListener("click", async () => {
       const t = state.tasks.find(x => x.id === activeTaskId);
-      const user = document.getElementById("proofUser").value.trim() || "@demo_user";
-      const proof = document.getElementById("proofNote").value.trim() || "proof.jpg";
+      const proofUser = document.getElementById("proofUser").value.trim();
+      const proof = document.getElementById("proofNote").value.trim();
       if (!t) return;
-      const hashKey = proof.toLowerCase();
-      const duplicate = state.seenHashes.has(hashKey);
-      state.seenHashes.add(hashKey);
-      const id = Date.now();
-      t.left = Math.max(0, t.left - 1);
-      state.pending += t.reward;
-      const sub = { id, taskId: t.id, taskTitle: t.title, user, proof, reward: t.reward, duplicate, status: "pending", appealed: false };
-      state.submissions.unshift(sub);
-      state.history.unshift({ ...sub });
-      document.getElementById("proofModal").classList.add("hidden");
-      pushAlert(duplicate ? `🚨 DUPLICATE PROOF flagged for ${user} (${proof})` : `📩 New submission from ${user} for ₹${t.reward}`);
-      updateStats(); renderTasks(); renderHistory(); renderAdmin();
-      showToast(duplicate ? "Submitted — AI flagged as duplicate proof!" : "Submitted! Check Admin Verify tab.");
+      if (!proofUser) return showToast("Enter your username / handle first.");
+      if (!proof) return showToast("Enter screenshot ID / proof note.");
+
+      const { data: sData } = await sb.auth.getSession();
+      if (!sData || !sData.session) return showToast("Please sign in again.");
+      const btn = document.getElementById("submitProofBtn");
+      btn.disabled = true;
+
+      try {
+        const hashBuf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(proof.toLowerCase()));
+        const proofSha = Array.from(new Uint8Array(hashBuf)).map(b => b.toString(16).padStart(2, "0")).join("");
+
+        const { error: subErr } = await sb.from("submissions").insert({
+          campaign_id: t.id,
+          earner_id: sData.session.user.id,
+          proof_username: proofUser,
+          proof_image_url: proof,
+          proof_sha256: proofSha,
+          status: "pending"
+        });
+        if (subErr) {
+          if (String(subErr.message || "").toLowerCase().includes("duplicate") || subErr.code === "23505") {
+            return showToast("Duplicate proof detected — submit a unique screenshot!");
+          }
+          return showToast("Submit Error: " + subErr.message);
+        }
+
+        state.pending += t.reward;
+        t.left = Math.max(0, t.left - 1);
+        state.history.unshift({ id: Date.now(), taskId: t.id, taskTitle: t.title, user: proofUser, proof, reward: t.reward, duplicate: false, status: "pending", appealed: false });
+        document.getElementById("proofModal").classList.add("hidden");
+        pushAlert(`📩 New submission from ${proofUser} for ₹${t.reward}`);
+        updateStats(); renderTasks(); renderHistory();
+        showToast("Proof submitted! Saved permanently (pending 24h verification).");
+      } finally {
+        btn.disabled = false;
+      }
     });
 
     const MIN_REWARDS = {
@@ -735,26 +759,75 @@
 
     document.getElementById("campType").addEventListener("change", syncMinReward);
 
-    document.getElementById("createCampBtn").addEventListener("click", () => {
+    document.getElementById("createCampBtn").addEventListener("click", async () => {
       const type = document.getElementById("campType").value;
-      const region = document.getElementById("campRegion").value;
       const inst = document.getElementById("campInst").value.trim();
+      const link = document.getElementById("campLink").value.trim() || "https://indianvipsmm.com";
       const reward = Number(document.getElementById("campReward").value) || 0;
       const qty = Number(document.getElementById("campQty").value) || 0;
       const title = `${qty} ${type}`;
       const featured = document.getElementById("campFeatured").checked;
       const minReward = getMinReward();
       if (reward < minReward) return showToast(`Minimum reward for ${type} is ₹${minReward} per user!`);
-      const total = reward * qty * (1 + FEE_RATE) + (featured ? FEATURED_FEE : 0);
+      if (qty < 5) return showToast("Minimum 5 users required per campaign.");
+      const feeEarned = Number((reward * qty * FEE_RATE + (featured ? FEATURED_FEE : 0)).toFixed(2));
+      const total = Number((reward * qty + feeEarned).toFixed(2));
       if (reward <= 0 || qty <= 0) return showToast("Enter valid campaign details.");
       if (total > state.adWallet) return showToast("Insufficient Advertiser Wallet balance!");
-      state.adWallet -= total;
-      const feeEarned = reward * qty * FEE_RATE + (featured ? FEATURED_FEE : 0);
-      state.profitEarned += feeEarned;
-      state.tasks.unshift({ id: Date.now(), type, region, featured, title, link: document.getElementById("campLink").value.trim() || "https://indianvipsmm.com", inst, reward, left: qty, total: qty });
-      pushAlert(`New ${featured ? 'FEATURED ' : ''}campaign (${type}): ${title} — ₹${total.toFixed(0)}`);
-      updateStats(); renderTasks();
-      showToast(`Campaign live! Deducted ₹${total.toFixed(2)}.`);
+
+      const { data: sData } = await sb.auth.getSession();
+      if (!sData || !sData.session) return showToast("Please sign in again.");
+      const userId = sData.session.user.id;
+
+      const btn = document.getElementById("createCampBtn");
+      btn.disabled = true;
+      btn.textContent = "Launching...";
+      try {
+        const { data: created, error: cErr } = await sb
+          .from("campaigns")
+          .insert({
+            advertiser_id: userId,
+            category: type,
+            title,
+            target_url: link,
+            instructions: inst || "Complete task and submit proof.",
+            reward_inr: reward,
+            platform_fee_inr: feeEarned,
+            is_featured: featured,
+            total_slots: qty,
+            remaining_slots: qty,
+            status: "active"
+          })
+          .select()
+          .single();
+
+        if (cErr) return showToast("Campaign Error: " + cErr.message);
+
+        const newAdBal = Math.max(0, Number((state.adWallet - total).toFixed(2)));
+        const { error: bErr } = await sb
+          .from("profiles")
+          .update({ ad_balance: newAdBal })
+          .eq("id", userId);
+        if (bErr) return showToast("Balance update warning: " + bErr.message);
+
+        await sb.from("transactions").insert({
+          user_id: userId,
+          type: "campaign_spend",
+          amount_inr: total,
+          gateway_ref: `CAMP:${created.id}`,
+          status: "completed"
+        });
+
+        state.adWallet = newAdBal;
+        state.profitEarned += feeEarned;
+        updateStats();
+        await loadLiveCampaigns();
+        pushAlert(`New ${featured ? 'FEATURED ' : ''}campaign (${type}): ${title} — ₹${total.toFixed(0)}`);
+        showToast(`Campaign saved live! Deducted ₹${total.toFixed(2)}.`);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Launch Campaign Live";
+      }
     });
 
     const USDT_RATE = 88;
