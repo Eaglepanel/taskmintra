@@ -160,8 +160,8 @@
       <h2><span>All Task Submissions</span><span class="pill amber" id="subTableCount">0</span></h2>
       <div class="table-wrap">
         <table>
-          <thead><tr><th>User</th><th>Proof Handle</th><th>Screenshot</th><th>Status</th><th>Date</th><th>Action</th></tr></thead>
-          <tbody id="submissionsTable"><tr><td colspan="6" class="empty">Loading...</td></tr></tbody>
+          <thead><tr><th>User</th><th>Campaign</th><th>Proof Handle</th><th>Screenshot</th><th>Status</th><th>Date</th><th>Action</th></tr></thead>
+          <tbody id="submissionsTable"><tr><td colspan="7" class="empty">Loading...</td></tr></tbody>
         </table>
       </div>
     </div>
@@ -372,7 +372,11 @@
       if (firstErr) {
         badge.textContent = "RLS / DB ERROR";
         badge.className = "pill red";
-        document.getElementById("usersTable").innerHTML = `<tr><td colspan="10" style="color:#dc2626;font-weight:700;">Supabase Error: ${esc(firstErr.message)}</td></tr>`;
+        const errRow = (cols) => `<tr><td colspan="${cols}" style="color:#dc2626;font-weight:700;">Supabase Error: ${esc(firstErr.message)}</td></tr>`;
+        document.getElementById("usersTable").innerHTML = errRow(10);
+        document.getElementById("submissionsTable").innerHTML = errRow(7);
+        document.getElementById("campaignsTable").innerHTML = errRow(5);
+        document.getElementById("withdrawTable").innerHTML = errRow(6);
         return;
       }
 
@@ -384,6 +388,7 @@
       const users = profiles || [];
       const userMap = Object.fromEntries(users.map(u => [u.id, u]));
       const camps = campaigns || [];
+      const campMap = Object.fromEntries(camps.map(c => [c.id, c]));
       const txs = txns || [];
       const submissions = subs || [];
 
@@ -456,9 +461,10 @@
 
       // Submissions Table
       document.getElementById("submissionsTable").innerHTML = !submissions.length
-        ? `<tr><td colspan="6" class="empty">No task submissions yet.</td></tr>`
+        ? `<tr><td colspan="7" class="empty">No task submissions in database yet.</td></tr>`
         : submissions.map(s => {
             const u = userMap[s.earner_id] || {};
+            const c = campMap[s.campaign_id] || {};
             const stClass = s.status === "approved" ? "green" : s.status === "rejected" ? "red" : "amber";
             const imgUrl = String(s.proof_image_url || "");
             const imgLink = /^https?:\/\//i.test(imgUrl)
@@ -466,6 +472,7 @@
               : (imgUrl ? esc(imgUrl) : "—");
             return `<tr>
               <td><strong>${esc(u.full_name || u.email || "User")}</strong></td>
+              <td><span class="pill cyan">${esc(c.category || c.title || "Task")}</span></td>
               <td>${esc(s.proof_username)}</td>
               <td>${imgLink}</td>
               <td><span class="pill ${stClass}">${esc(s.status)}</span></td>

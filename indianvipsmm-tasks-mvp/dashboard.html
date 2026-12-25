@@ -1037,7 +1037,8 @@
         .eq("earner_id", userId)
         .order("created_at", { ascending: false });
       if (error) {
-        console.error("Submissions load error:", error.message);
+        document.getElementById("earnerHistory").innerHTML =
+          `<div style="padding:12px;color:#dc2626;font-weight:700;background:#fee2e2;border-radius:10px;">History load error: ${esc(error.message)}</div>`;
         return;
       }
       const list = rows || [];
