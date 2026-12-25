@@ -388,9 +388,12 @@
       <p id="modalInst" style="font-size:0.84rem; color:#334155; white-space:pre-line; line-height:1.55; background:#f8fafc; border:1px solid var(--border); border-radius:10px; padding:10px 12px; margin-bottom:12px;"></p>
       <a id="modalTaskLink" href="#" target="_blank" rel="noopener" class="btn btn-green" style="display:block; text-align:center; text-decoration:none; margin-bottom:12px;">Open Task Link ↗</a>
       <label for="proofUser">Your Handle / Username</label>
-      <input id="proofUser" type="text" placeholder="@nitish_creator" value="@nitish_creator" />
-      <label for="proofNote">Screenshot File / Hash ID (try reusing same name to test AI Flag!)</label>
-      <input id="proofNote" type="text" placeholder="proof_unique_01.jpg" value="proof_unique_01.jpg" />
+      <input id="proofUser" type="text" placeholder="@your_username" />
+      <label for="proofFile">Upload Proof Screenshot (JPG / PNG, max 4MB)</label>
+      <input id="proofFile" type="file" accept="image/png,image/jpeg,image/webp,image/jpg" style="padding:8px; background:#f8fafc; cursor:pointer;" />
+      <img id="proofPreview" class="hidden" alt="Proof preview" style="width:100%; max-height:170px; object-fit:contain; border:1px solid var(--border); border-radius:10px; margin-bottom:10px; background:#f8fafc;" />
+      <label for="proofNote">Short Note (Optional)</label>
+      <input id="proofNote" type="text" placeholder="e.g. Followed from @myaccount" />
       <div style="display:flex; gap:10px;">
         <button class="btn btn-ghost" style="flex:1;" id="cancelModalBtn">Cancel</button>
         <button class="btn btn-primary" style="flex:1;" id="submitProofBtn">Submit Proof</button>
@@ -614,8 +617,25 @@
       document.getElementById("modalInst").textContent = `${t.inst} (Reward: ₹${t.reward})`;
       const linkBtn = document.getElementById("modalTaskLink");
       if (linkBtn) linkBtn.href = t.link || "https://indianvipsmm.com";
+      const fileEl = document.getElementById("proofFile");
+      const prevEl = document.getElementById("proofPreview");
+      if (fileEl) fileEl.value = "";
+      if (prevEl) { prevEl.src = ""; prevEl.classList.add("hidden"); }
       document.getElementById("proofModal").classList.remove("hidden");
     };
+
+    document.getElementById("proofFile").addEventListener("change", (e) => {
+      const file = e.target.files && e.target.files[0];
+      const prevEl = document.getElementById("proofPreview");
+      if (!file) { prevEl.src = ""; prevEl.classList.add("hidden"); return; }
+      if (file.size > 4 * 1024 * 1024) {
+        e.target.value = "";
+        prevEl.classList.add("hidden");
+        return showToast("Screenshot must be under 4MB.");
+      }
+      prevEl.src = URL.createObjectURL(file);
+      prevEl.classList.remove("hidden");
+    });
 
     window.reviewSub = (subId, approved) => {
       const idx = state.submissions.findIndex(s => s.id === subId);
@@ -697,46 +717,66 @@
     document.getElementById("cancelModalBtn").addEventListener("click", () => document.getElementById("proofModal").classList.add("hidden"));
 
     document.getElementById("submitProofBtn").addEventListener("click", async () => {
-      const t = state.tasks.find(x => x.id === activeTaskId);
+      const t = state.tasks.find(x => String(x.id) === String(activeTaskId));
       const proofUser = document.getElementById("proofUser").value.trim();
-      const proof = document.getElementById("proofNote").value.trim();
+      const proofFile = document.getElementById("proofFile").files[0];
+      const proofNote = document.getElementById("proofNote").value.trim();
       if (!t) return;
       if (!proofUser) return showToast("Enter your username / handle first.");
-      if (!proof) return showToast("Enter screenshot ID / proof note.");
+      if (!proofFile) return showToast("Please upload a proof screenshot image.");
+      if (proofFile.size > 4 * 1024 * 1024) return showToast("Screenshot must be under 4MB.");
 
       const { data: sData } = await sb.auth.getSession();
       if (!sData || !sData.session) return showToast("Please sign in again.");
+      const userId = sData.session.user.id;
       const btn = document.getElementById("submitProofBtn");
       btn.disabled = true;
+      btn.textContent = "Uploading Proof...";
 
       try {
-        const hashBuf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(proof.toLowerCase()));
+        // Compute REAL SHA-256 hash of actual screenshot bytes (blocks renamed duplicates!)
+        const arrBuf = await proofFile.arrayBuffer();
+        const hashBuf = await crypto.subtle.digest("SHA-256", arrBuf);
         const proofSha = Array.from(new Uint8Array(hashBuf)).map(b => b.toString(16).padStart(2, "0")).join("");
+
+        // Upload screenshot to Supabase Storage bucket: `proofs`
+        const ext = (proofFile.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "") || "jpg";
+        const path = `${userId}/${Date.now()}-${Math.random().toString(36).slice(2, 7)}.${ext}`;
+        const { error: upErr } = await sb.storage.from("proofs").upload(path, proofFile, {
+          contentType: proofFile.type || "image/jpeg",
+          upsert: false
+        });
+        if (upErr) {
+          return showToast("Upload Error: " + upErr.message + " (Check Supabase Storage bucket 'proofs')");
+        }
+        const { data: pubData } = sb.storage.from("proofs").getPublicUrl(path);
+        const imageUrl = (pubData && pubData.publicUrl) || path;
 
         const { error: subErr } = await sb.from("submissions").insert({
           campaign_id: t.id,
-          earner_id: sData.session.user.id,
-          proof_username: proofUser,
-          proof_image_url: proof,
+          earner_id: userId,
+          proof_username: proofNote ? `${proofUser} — ${proofNote}` : proofUser,
+          proof_image_url: imageUrl,
           proof_sha256: proofSha,
           status: "pending"
         });
         if (subErr) {
           if (String(subErr.message || "").toLowerCase().includes("duplicate") || subErr.code === "23505") {
-            return showToast("Duplicate proof detected — submit a unique screenshot!");
+            return showToast("Duplicate screenshot detected — upload a fresh proof!");
           }
           return showToast("Submit Error: " + subErr.message);
         }
 
         state.pending += t.reward;
         t.left = Math.max(0, t.left - 1);
-        state.history.unshift({ id: Date.now(), taskId: t.id, taskTitle: t.title, user: proofUser, proof, reward: t.reward, duplicate: false, status: "pending", appealed: false });
+        state.history.unshift({ id: Date.now(), taskId: t.id, taskTitle: t.title, user: proofUser, proof: proofFile.name, reward: t.reward, duplicate: false, status: "pending", appealed: false });
         document.getElementById("proofModal").classList.add("hidden");
-        pushAlert(`📩 New submission from ${proofUser} for ₹${t.reward}`);
+        pushAlert(`📩 New screenshot proof from ${proofUser} for ₹${t.reward}`);
         updateStats(); renderTasks(); renderHistory();
-        showToast("Proof submitted! Saved permanently (pending 24h verification).");
+        showToast("Screenshot uploaded & saved! Pending 24h verification.");
       } finally {
         btn.disabled = false;
+        btn.textContent = "Submit Proof";
       }
     });
 

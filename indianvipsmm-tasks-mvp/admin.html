@@ -160,8 +160,8 @@
       <h2><span>All Task Submissions</span><span class="pill amber" id="subTableCount">0</span></h2>
       <div class="table-wrap">
         <table>
-          <thead><tr><th>User</th><th>Proof Handle</th><th>Status</th><th>Date</th><th>Action</th></tr></thead>
-          <tbody id="submissionsTable"><tr><td colspan="5" class="empty">Loading...</td></tr></tbody>
+          <thead><tr><th>User</th><th>Proof Handle</th><th>Screenshot</th><th>Status</th><th>Date</th><th>Action</th></tr></thead>
+          <tbody id="submissionsTable"><tr><td colspan="6" class="empty">Loading...</td></tr></tbody>
         </table>
       </div>
     </div>
@@ -308,7 +308,7 @@
         sb.from("profiles").select("id, full_name, email, role, upi_id, ad_balance, available_balance, pending_balance, trust_score, is_banned").order("created_at", { ascending: false }),
         sb.from("campaigns").select("id, title, category, reward_inr, platform_fee_inr, total_slots, remaining_slots, status, created_at").order("created_at", { ascending: false }),
         sb.from("transactions").select("id, user_id, type, amount_inr, gateway_ref, status, created_at").order("created_at", { ascending: false }),
-        sb.from("submissions").select("id, campaign_id, earner_id, proof_username, status, created_at").order("created_at", { ascending: false })
+        sb.from("submissions").select("id, campaign_id, earner_id, proof_username, proof_image_url, status, created_at").order("created_at", { ascending: false })
       ]);
 
       const firstErr = pRes.error || cRes.error || tRes.error || sRes.error;
@@ -399,13 +399,18 @@
 
       // Submissions Table
       document.getElementById("submissionsTable").innerHTML = !submissions.length
-        ? `<tr><td colspan="5" class="empty">No task submissions yet.</td></tr>`
+        ? `<tr><td colspan="6" class="empty">No task submissions yet.</td></tr>`
         : submissions.map(s => {
             const u = userMap[s.earner_id] || {};
             const stClass = s.status === "approved" ? "green" : s.status === "rejected" ? "red" : "amber";
+            const imgUrl = String(s.proof_image_url || "");
+            const imgLink = /^https?:\/\//i.test(imgUrl)
+              ? `<a href="${esc(imgUrl)}" target="_blank" rel="noopener" style="color:#0284c7;font-weight:700;text-decoration:none;">View Proof ↗</a>`
+              : (imgUrl ? esc(imgUrl) : "—");
             return `<tr>
               <td><strong>${esc(u.full_name || u.email || "User")}</strong></td>
               <td>${esc(s.proof_username)}</td>
+              <td>${imgLink}</td>
               <td><span class="pill ${stClass}">${esc(s.status)}</span></td>
               <td>${fmtDate(s.created_at)}</td>
               <td>${s.status === "pending"
