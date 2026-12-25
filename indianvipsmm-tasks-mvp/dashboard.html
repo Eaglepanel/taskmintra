@@ -424,14 +424,7 @@
       streakClaimed: false,
       activeRegion: "All India",
       seenHashes: new Set(),
-      tasks: [
-        { id: 1, type: "Instagram Followers", region: "India", featured: true, title: "Follow @indianvipsmm on Instagram", link: "https://instagram.com/indianvipsmm", inst: "1. Open @indianvipsmm & click Follow + like latest Reel.\n2. Submit your Instagram @username + clear profile screenshot.\n3. Verification: AI/OCR checks Follow button + SHA-256 duplicate block (stay followed or Trust Score drops).", reward: 10, left: 45, total: 60 },
-        { id: 2, type: "Instagram Followers", region: "India", featured: true, title: "Share @indianvipsmm Reel to Your Story", link: "https://instagram.com/indianvipsmm", inst: "1. Open @indianvipsmm & share any Reel to your IG Story for 24h.\n2. Submit your @username + story screenshot.\n3. Verification: AI/OCR & duplicate screenshot check before approval.", reward: 15, left: 32, total: 40 },
-        { id: 3, type: "Website Review", region: "India", featured: false, title: "Explore indianvipsmm.com & Screenshot Services", link: "https://indianvipsmm.com", inst: "1. Visit indianvipsmm.com for 45 seconds & open any category.\n2. Submit screenshot proof.\n3. Verification: Timestamp & duplicate screenshot hash check.", reward: 12, left: 50, total: 60 },
-        { id: 4, type: "YouTube Subscribers", region: "India", featured: false, title: "Subscribe to Official YouTube Channel + Bell Icon", link: "https://youtube.com", inst: "1. Open channel, click Subscribe & enable Bell icon.\n2. Submit screenshot showing 'Subscribed' + your YouTube handle.\n3. Verification: Auto-verified via YouTube Data API v3 (OAuth) or AI/OCR screenshot check + 7-day retention check.", reward: 12, left: 38, total: 50 },
-        { id: 5, type: "YouTube Watch Hours", region: "India", featured: false, title: "Watch Full 5-Min Video Without Skipping", link: "https://youtube.com", inst: "1. Watch the full 5-min video without skipping.\n2. Upload end-screen screenshot clearly showing completed progress bar.\n3. Verification: AI/OCR watch-progress check + duplicate screenshot block.", reward: 18, left: 26, total: 40 },
-        { id: 6, type: "Telegram Members", region: "India", featured: false, title: "Join Official Telegram Updates Channel", link: "https://t.me", inst: "1. Join channel & keep notifications active.\n2. Submit your Telegram @username + joined screenshot.\n3. Verification: Member check + duplicate proof hash filter.", reward: 8, left: 82, total: 100 }
-      ],
+      tasks: [],
       submissions: [],
       history: [],
       disputes: [],
@@ -493,7 +486,9 @@
         .sort((a, b) => Number(b.featured) - Number(a.featured));
 
       document.getElementById("taskCountPill").textContent = `${filtered.length} live`;
-      document.getElementById("taskList").innerHTML = filtered.map(t => `
+      document.getElementById("taskList").innerHTML = !filtered.length
+        ? `<div class="empty" style="padding:18px;text-align:center;">No live tasks right now. Real campaigns launched by advertisers will appear here automatically.</div>`
+        : filtered.map(t => `
         <div class="task-item ${t.featured ? 'featured' : ''}" onclick="openProof(${t.id})" style="cursor:pointer;">
           <div class="task-meta">
             <div class="task-title">
@@ -812,7 +807,7 @@
       }
     });
 
-    document.getElementById("withdrawBtn").addEventListener("click", () => {
+    document.getElementById("withdrawBtn").addEventListener("click", async () => {
       const upi = document.getElementById("upiId").value.trim();
       const amt = Number(document.getElementById("withdrawAmt").value) || 0;
       if (!upi.includes("@")) return showToast("Enter a valid UPI ID.");
@@ -820,9 +815,19 @@
       if (amt > state.avail) return showToast("Insufficient Available Balance.");
       state.avail -= amt;
       state.paidOut += amt;
+      const { data: sData } = await sb.auth.getSession();
+      if (sData && sData.session) {
+        await sb.from("transactions").insert({
+          user_id: sData.session.user.id,
+          type: "withdraw_upi",
+          amount_inr: amt,
+          gateway_ref: upi,
+          status: "pending"
+        });
+      }
       pushAlert(`🏦 UPI Payout requested: ₹${amt} → ${upi}`);
       updateStats();
-      showToast(`Payout requested: ₹${amt} → ${upi}`);
+      showToast(`Payout requested: ₹${amt} → ${upi} (sent to Admin panel)`);
     });
 
     const copyRefBtn = document.getElementById("copyRefBtn");
@@ -888,7 +893,29 @@
       window.Telegram.WebApp.expand();
     }
 
-    initAuthHeader();
+    async function loadLiveCampaigns() {
+      const { data: rows } = await sb
+        .from("campaigns")
+        .select("id, category, title, target_url, instructions, reward_inr, is_featured, total_slots, remaining_slots")
+        .eq("status", "active")
+        .order("is_featured", { ascending: false })
+        .order("created_at", { ascending: false });
+      state.tasks = (rows || []).map(c => ({
+        id: c.id,
+        type: c.category,
+        region: "India",
+        featured: Boolean(c.is_featured),
+        title: c.title,
+        link: c.target_url,
+        inst: c.instructions,
+        reward: Number(c.reward_inr || 0),
+        left: c.remaining_slots,
+        total: c.total_slots
+      }));
+      renderTasks();
+    }
+
+    initAuthHeader().then(loadLiveCampaigns);
     updateStats(); renderStreak(); renderTasks(); renderHistory(); renderAdmin(); updateCostPreview();
   </script>
 </body>

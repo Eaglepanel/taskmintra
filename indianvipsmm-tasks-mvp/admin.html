@@ -25,7 +25,7 @@
         var(--bg);
       color: var(--text); min-height: 100vh;
     }
-    .app { max-width: 1200px; margin: 0 auto; padding: 22px 18px 60px; }
+    .app { max-width: 1240px; margin: 0 auto; padding: 22px 18px 60px; }
     header {
       display: flex; align-items: center; justify-content: space-between;
       gap: 12px; flex-wrap: wrap; padding-bottom: 18px;
@@ -34,31 +34,30 @@
     .brand { display: inline-flex; align-items: center; gap: 10px; font-weight: 800; color: var(--text); text-decoration: none; }
     .dot { width: 12px; height: 12px; border-radius: 50%; background: linear-gradient(135deg, var(--accent), var(--accent-2)); }
     .badge { font-size: 0.7rem; padding: 3px 9px; border-radius: 999px; background: #fee2e2; border: 1px solid #fca5a5; color: #991b1b; font-weight: 700; }
-    .btn { padding: 8px 13px; border-radius: 10px; border: none; font-weight: 700; font-size: 0.8rem; cursor: pointer; text-decoration: none; font-family: inherit; }
+    .btn { padding: 7px 12px; border-radius: 9px; border: none; font-weight: 700; font-size: 0.78rem; cursor: pointer; text-decoration: none; font-family: inherit; }
     .btn-ghost { background: #ffffff; color: #334155; border: 1px solid #cbd5e1; }
     .btn-green { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
     .btn-red { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
-    .stats-5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin-bottom: 16px; }
-    .stats-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 0; }
+    .stats-5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
+    .stats-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
     @media (max-width: 960px) { .stats-5, .stats-4 { grid-template-columns: repeat(2, 1fr); } }
-    .stat-card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 15px 16px; box-shadow: 0 4px 14px rgba(15,23,42,0.04); }
-    .stat-label { font-size: 0.74rem; color: var(--muted); font-weight: 600; margin-bottom: 5px; }
-    .stat-value { font-size: 1.5rem; font-weight: 800; }
-    .stat-sub { font-size: 0.72rem; color: var(--accent); margin-top: 3px; }
-    .grid-2 { display: grid; grid-template-columns: 1.45fr 1fr; gap: 18px; align-items: start; }
-    @media (max-width: 880px) { .grid-2 { grid-template-columns: 1fr; } }
+    .stat-card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 14px 16px; box-shadow: 0 4px 14px rgba(15,23,42,0.04); }
+    .stat-label { font-size: 0.73rem; color: var(--muted); font-weight: 600; margin-bottom: 4px; }
+    .stat-value { font-size: 1.48rem; font-weight: 800; }
+    .stat-sub { font-size: 0.71rem; color: var(--accent); margin-top: 3px; }
     .card { background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 18px 20px; margin-bottom: 16px; box-shadow: 0 4px 16px rgba(15,23,42,0.04); }
-    .card h2 { font-size: 1.02rem; margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-    .pill { font-size: 0.68rem; font-weight: 700; padding: 2px 8px; border-radius: 999px; margin-right: 5px; }
+    .card h2 { font-size: 1.02rem; margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .pill { font-size: 0.68rem; font-weight: 700; padding: 2px 8px; border-radius: 999px; display: inline-block; }
     .pill.green { background: #dcfce7; color: #166534; }
     .pill.red { background: #fee2e2; color: #991b1b; }
     .pill.cyan { background: #e0f2fe; color: #0369a1; }
     .pill.amber { background: #fef3c7; color: #92400e; }
-    table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
-    th, td { text-align: left; padding: 9px 8px; border-bottom: 1px solid var(--border); }
-    th { font-size: 0.74rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
-    .alert { font-size: 0.8rem; color: #334155; padding: 9px 11px; border-left: 3px solid var(--accent); background: #f8fafc; border-radius: 0 8px 8px 0; margin-bottom: 7px; border-top: 1px solid var(--border); border-right: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+    table { width: 100%; border-collapse: collapse; font-size: 0.83rem; }
+    th, td { text-align: left; padding: 9px 8px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+    th { font-size: 0.73rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
     .table-wrap { overflow-x: auto; }
+    .empty { font-size: 0.84rem; color: var(--muted); padding: 10px 0; }
+    .toast { position: fixed; bottom: 20px; right: 20px; padding: 11px 16px; background: #0f172a; color: #ffffff; border: 1px solid #38bdf8; border-radius: 10px; font-size: 0.82rem; font-weight: 600; z-index: 99; display: none; }
   </style>
 </head>
 <body>
@@ -66,50 +65,50 @@
     <header>
       <div style="display:flex; align-items:center; gap:10px;">
         <a class="brand" href="dashboard.html"><span class="dot"></span><span>TASKMINTRA ADMIN</span></a>
-        <span class="badge">PROTECTED</span>
+        <span class="badge">LIVE SUPABASE</span>
       </div>
-      <div style="display:flex; gap:8px; align-items:center;">
+      <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
         <button class="btn btn-ghost" id="refreshBtn">↻ Refresh Live</button>
         <a href="dashboard.html" class="btn btn-ghost">← User Dashboard</a>
         <button class="btn btn-ghost" id="logoutBtn">Logout</button>
       </div>
     </header>
 
-    <!-- Live Users & Campaigns Overview -->
+    <!-- 1. Users & Campaigns Overview -->
     <div class="card">
       <h2><span>Live Users &amp; Campaigns Overview</span><span class="pill green" id="syncStatus">SYNCING...</span></h2>
       <div class="stats-5">
         <div class="stat-card" style="background:#f8fafc;">
           <div class="stat-label">Total Users</div>
-          <div class="stat-value" id="totalUsers">—</div>
+          <div class="stat-value" id="totalUsers">0</div>
           <div class="stat-sub">Registered accounts</div>
         </div>
         <div class="stat-card" style="background:#f0fdf4; border-color:#86efac;">
           <div class="stat-label" style="color:#166534;">Active Users</div>
-          <div class="stat-value" id="activeUsers" style="color:#16a34a;">—</div>
+          <div class="stat-value" id="activeUsers" style="color:#16a34a;">0</div>
           <div class="stat-sub" style="color:#15803d;">Not banned</div>
         </div>
         <div class="stat-card" style="background:#f0f9ff; border-color:#bae6fd;">
           <div class="stat-label" style="color:#0369a1;">Total Campaigns</div>
-          <div class="stat-value" id="totalCampaigns" style="color:#0284c7;">—</div>
-          <div class="stat-sub">All created</div>
+          <div class="stat-value" id="totalCampaigns" style="color:#0284c7;">0</div>
+          <div class="stat-sub">Real advertiser tasks</div>
         </div>
         <div class="stat-card" style="background:#eef2ff; border-color:#c7d2fe;">
           <div class="stat-label" style="color:#3730a3;">Active Campaigns</div>
-          <div class="stat-value" id="activeCampaigns" style="color:#4f46e5;">—</div>
+          <div class="stat-value" id="activeCampaigns" style="color:#4f46e5;">0</div>
           <div class="stat-sub">Currently running</div>
         </div>
         <div class="stat-card" style="background:#fefce8; border-color:#fde047;">
           <div class="stat-label" style="color:#854d0e;">Completed Campaigns</div>
-          <div class="stat-value" id="completedCampaigns" style="color:#ca8a04;">—</div>
+          <div class="stat-value" id="completedCampaigns" style="color:#ca8a04;">0</div>
           <div class="stat-sub">Fully delivered</div>
         </div>
       </div>
     </div>
 
-    <!-- Profit & Liability -->
+    <!-- 2. Profit & Liability -->
     <div class="card">
-      <h2><span>Admin Profit &amp; Liability Dashboard</span><span class="pill cyan">LIVE P&amp;L</span></h2>
+      <h2><span>Profit &amp; Liability Dashboard</span><span class="pill cyan">LIVE P&amp;L</span></h2>
       <div class="stats-4">
         <div class="stat-card" style="background:#f8fafc;">
           <div class="stat-label">Total Deposits</div>
@@ -119,7 +118,7 @@
         <div class="stat-card" style="background:#f0fdf4; border-color:#86efac;">
           <div class="stat-label" style="color:#166534;">Platform Fee Profit</div>
           <div class="stat-value" id="netProfit" style="color:#16a34a;">₹0</div>
-          <div class="stat-sub" style="color:#15803d;">From live campaigns</div>
+          <div class="stat-sub" style="color:#15803d;">25% fee from campaigns</div>
         </div>
         <div class="stat-card" style="background:#fffbeb; border-color:#fcd34d;">
           <div class="stat-label" style="color:#92400e;">Earner Liability</div>
@@ -134,101 +133,198 @@
       </div>
     </div>
 
-    <div class="grid-2">
-      <div class="card">
-        <h2><span>Registered Users</span><span class="pill cyan" id="userListCount">0</span></h2>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr><th>Name</th><th>Email</th><th>Role</th><th>Balance</th><th>Trust</th></tr>
-            </thead>
-            <tbody id="usersTable">
-              <tr><td colspan="5" style="color:var(--muted);">Loading users...</td></tr>
-            </tbody>
-          </table>
-        </div>
+    <!-- 3. Withdrawal Requests -->
+    <div class="card">
+      <h2><span>UPI Withdrawal Requests</span><span class="pill amber" id="withdrawCount">0</span></h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>User</th><th>UPI ID / Ref</th><th>Amount</th><th>Status</th><th>Date</th><th>Action</th></tr></thead>
+          <tbody id="withdrawTable"><tr><td colspan="6" class="empty">Loading...</td></tr></tbody>
+        </table>
       </div>
+    </div>
 
-      <div class="card">
-        <h2>System &amp; Alert Feed</h2>
-        <div class="alert">Admin panel connected to Supabase live database</div>
-        <div class="alert">Domain live • https://taskmintra.in active on Cloudflare</div>
-        <div class="alert">Telegram Bot ready • @TaskMintraAdminBot</div>
+    <!-- 4. All Live Campaigns (Real Only — No Fake Tasks) -->
+    <div class="card">
+      <h2><span>All Campaigns (Real Only)</span><span class="pill cyan" id="campTableCount">0</span></h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Title</th><th>Category</th><th>Reward</th><th>Slots</th><th>Status</th></tr></thead>
+          <tbody id="campaignsTable"><tr><td colspan="5" class="empty">Loading...</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- 5. All Task Submissions -->
+    <div class="card">
+      <h2><span>All Task Submissions</span><span class="pill amber" id="subTableCount">0</span></h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>User</th><th>Proof Handle</th><th>Status</th><th>Date</th><th>Action</th></tr></thead>
+          <tbody id="submissionsTable"><tr><td colspan="5" class="empty">Loading...</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- 6. All Registered Users + Total Earned -->
+    <div class="card">
+      <h2><span>Registered Users &amp; Earnings</span><span class="pill cyan" id="userListCount">0</span></h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>UPI ID</th><th>Total Earned</th><th>Available</th><th>Trust</th></tr></thead>
+          <tbody id="usersTable"><tr><td colspan="7" class="empty">Loading...</td></tr></tbody>
+        </table>
       </div>
     </div>
   </div>
+
+  <div class="toast" id="toast"></div>
 
   <script>
     const esc = (v) => String(v ?? "").replace(/[&<>"']/g, ch => ({
       "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
     }[ch]));
+    const fmtDate = (d) => d ? new Date(d).toLocaleDateString("en-IN", { day: "2-digit", month: "short" }) : "—";
+    const toast = (m) => { const t = document.getElementById("toast"); t.textContent = m; t.style.display = "block"; setTimeout(() => t.style.display = "none", 2600); };
 
     const sb = window.createTaskMintraClient();
+
+    window.updateWithdraw = async (id, status) => {
+      const { error } = await sb.from("transactions").update({ status }).eq("id", id);
+      if (error) return toast("Error: " + error.message);
+      toast(`Withdrawal marked ${status}!`);
+      loadAdminData();
+    };
+
+    window.updateSubmission = async (id, status) => {
+      const { error } = await sb.from("submissions").update({ status, reviewed_at: new Date().toISOString() }).eq("id", id);
+      if (error) return toast("Error: " + error.message);
+      toast(`Submission ${status}!`);
+      loadAdminData();
+    };
 
     async function loadAdminData() {
       const badge = document.getElementById("syncStatus");
       badge.textContent = "SYNCING...";
 
-      const [{ data: profiles }, { data: campaigns }, { data: txns }] = await Promise.all([
-        sb.from("profiles").select("id, full_name, email, role, available_balance, pending_balance, trust_score, is_banned").order("created_at", { ascending: false }),
-        sb.from("campaigns").select("id, status, platform_fee_inr"),
-        sb.from("transactions").select("type, amount_inr, status")
+      const [{ data: profiles }, { data: campaigns }, { data: txns }, { data: subs }] = await Promise.all([
+        sb.from("profiles").select("id, full_name, email, role, upi_id, available_balance, pending_balance, trust_score, is_banned").order("created_at", { ascending: false }),
+        sb.from("campaigns").select("id, title, category, reward_inr, platform_fee_inr, total_slots, remaining_slots, status, created_at").order("created_at", { ascending: false }),
+        sb.from("transactions").select("id, user_id, type, amount_inr, gateway_ref, status, created_at").order("created_at", { ascending: false }),
+        sb.from("submissions").select("id, campaign_id, earner_id, proof_username, status, created_at").order("created_at", { ascending: false })
       ]);
 
       const users = profiles || [];
+      const userMap = Object.fromEntries(users.map(u => [u.id, u]));
       const camps = campaigns || [];
       const txs = txns || [];
+      const submissions = subs || [];
+
+      // Calculate total earned per user from reward transactions
+      const earnedMap = {};
+      txs.forEach(t => {
+        if (["task_reward", "referral_bonus", "streak_bonus"].includes(t.type) && t.status === "completed") {
+          earnedMap[t.user_id] = (earnedMap[t.user_id] || 0) + Number(t.amount_inr || 0);
+        }
+      });
 
       const activeUsers = users.filter(u => !u.is_banned).length;
       const activeCamps = camps.filter(c => c.status === "active").length;
       const doneCamps = camps.filter(c => c.status === "completed").length;
-
       const liability = users.reduce((s, u) => s + Number(u.available_balance || 0) + Number(u.pending_balance || 0), 0);
       const feeProfit = camps.reduce((s, c) => s + Number(c.platform_fee_inr || 0), 0);
-      const deposits = txs.filter(t => (t.type === "deposit_upi" || t.type === "deposit_usdt") && t.status === "completed").reduce((s, t) => s + Number(t.amount_inr || 0), 0);
-      const paidOut = txs.filter(t => t.type === "withdraw_upi" && t.status === "completed").reduce((s, t) => s + Number(t.amount_inr || 0), 0);
+      const deposits = txs.filter(t => ["deposit_upi", "deposit_usdt"].includes(t.type) && t.status === "completed").reduce((s, t) => s + Number(t.amount_inr || 0), 0);
+      const withdraws = txs.filter(t => t.type === "withdraw_upi");
+      const paidOut = withdraws.filter(t => t.status === "completed").reduce((s, t) => s + Number(t.amount_inr || 0), 0);
 
       document.getElementById("totalUsers").textContent = users.length;
       document.getElementById("activeUsers").textContent = activeUsers;
       document.getElementById("totalCampaigns").textContent = camps.length;
       document.getElementById("activeCampaigns").textContent = activeCamps;
       document.getElementById("completedCampaigns").textContent = doneCamps;
-
       document.getElementById("totalDeposits").textContent = `₹${deposits.toFixed(0)}`;
       document.getElementById("netProfit").textContent = `₹${feeProfit.toFixed(0)}`;
       document.getElementById("earnerLiability").textContent = `₹${liability.toFixed(0)}`;
       document.getElementById("totalPaidOut").textContent = `₹${paidOut.toFixed(0)}`;
+      document.getElementById("withdrawCount").textContent = withdraws.length;
+      document.getElementById("campTableCount").textContent = camps.length;
+      document.getElementById("subTableCount").textContent = submissions.length;
       document.getElementById("userListCount").textContent = users.length;
 
-      const tbody = document.getElementById("usersTable");
-      if (!users.length) {
-        tbody.innerHTML = `<tr><td colspan="5" style="color:var(--muted);">No users found. Run the Admin SELECT policy SQL in Supabase if needed.</td></tr>`;
-      } else {
-        tbody.innerHTML = users.map(u => `
+      // Withdrawals Table
+      document.getElementById("withdrawTable").innerHTML = !withdraws.length
+        ? `<tr><td colspan="6" class="empty">No withdrawal requests yet.</td></tr>`
+        : withdraws.map(w => {
+            const u = userMap[w.user_id] || {};
+            const stClass = w.status === "completed" ? "green" : w.status === "failed" ? "red" : "amber";
+            return `<tr>
+              <td><strong>${esc(u.full_name || u.email || "User")}</strong></td>
+              <td>${esc(w.gateway_ref || u.upi_id || "—")}</td>
+              <td><strong>₹${Number(w.amount_inr || 0).toFixed(0)}</strong></td>
+              <td><span class="pill ${stClass}">${esc(w.status)}</span></td>
+              <td>${fmtDate(w.created_at)}</td>
+              <td>${w.status === "pending"
+                ? `<button class="btn btn-green" onclick="updateWithdraw('${w.id}','completed')">Mark Paid</button> <button class="btn btn-red" onclick="updateWithdraw('${w.id}','failed')">Reject</button>`
+                : "—"}</td>
+            </tr>`;
+          }).join("");
+
+      // Campaigns Table
+      document.getElementById("campaignsTable").innerHTML = !camps.length
+        ? `<tr><td colspan="5" class="empty">No live campaigns yet (all fake tasks removed).</td></tr>`
+        : camps.map(c => {
+            const stClass = c.status === "completed" ? "green" : c.status === "paused" ? "amber" : "cyan";
+            return `<tr>
+              <td><strong>${esc(c.title)}</strong></td>
+              <td><span class="pill cyan">${esc(c.category)}</span></td>
+              <td>₹${Number(c.reward_inr || 0).toFixed(0)}</td>
+              <td><strong>${c.remaining_slots}/${c.total_slots}</strong></td>
+              <td><span class="pill ${stClass}">${esc(c.status)}</span></td>
+            </tr>`;
+          }).join("");
+
+      // Submissions Table
+      document.getElementById("submissionsTable").innerHTML = !submissions.length
+        ? `<tr><td colspan="5" class="empty">No task submissions yet.</td></tr>`
+        : submissions.map(s => {
+            const u = userMap[s.earner_id] || {};
+            const stClass = s.status === "approved" ? "green" : s.status === "rejected" ? "red" : "amber";
+            return `<tr>
+              <td><strong>${esc(u.full_name || u.email || "User")}</strong></td>
+              <td>${esc(s.proof_username)}</td>
+              <td><span class="pill ${stClass}">${esc(s.status)}</span></td>
+              <td>${fmtDate(s.created_at)}</td>
+              <td>${s.status === "pending"
+                ? `<button class="btn btn-green" onclick="updateSubmission('${s.id}','approved')">Approve</button> <button class="btn btn-red" onclick="updateSubmission('${s.id}','rejected')">Reject</button>`
+                : "—"}</td>
+            </tr>`;
+          }).join("");
+
+      // Users Table
+      document.getElementById("usersTable").innerHTML = !users.length
+        ? `<tr><td colspan="7" class="empty">No users loaded. Make sure Admin RLS SQL is executed in Supabase.</td></tr>`
+        : users.map(u => `
           <tr>
             <td><strong>${esc(u.full_name || "User")}</strong></td>
             <td>${esc(u.email)}</td>
             <td><span class="pill ${u.role === 'admin' ? 'red' : 'cyan'}">${esc(u.role)}</span></td>
+            <td>${esc(u.upi_id || "—")}</td>
+            <td style="color:#16a34a;font-weight:700;">₹${(earnedMap[u.id] || 0).toFixed(0)}</td>
             <td>₹${Number(u.available_balance || 0).toFixed(0)}</td>
             <td>${u.trust_score ?? 75}%</td>
           </tr>
         `).join("");
-      }
 
       badge.textContent = "LIVE ✓";
     }
 
     document.addEventListener("DOMContentLoaded", async () => {
       const { data } = await sb.auth.getSession();
-      if (!data || !data.session) {
-        window.location.replace("auth.html");
-        return;
-      }
+      if (!data || !data.session) return window.location.replace("auth.html");
       const { data: me } = await sb.from("profiles").select("role").eq("id", data.session.user.id).single();
       if (!me || me.role !== "admin") {
         alert("Access denied: Admin role required.");
-        window.location.replace("dashboard.html");
-        return;
+        return window.location.replace("dashboard.html");
       }
       document.getElementById("logoutBtn").addEventListener("click", async () => {
         await sb.auth.signOut();
