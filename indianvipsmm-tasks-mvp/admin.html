@@ -178,6 +178,28 @@
     </div>
   </div>
 
+  <!-- Manual Fund Modal (replaces browser prompt popups) -->
+  <div id="fundModal" style="display:none; position:fixed; inset:0; background:rgba(15,23,42,0.55); z-index:999; align-items:center; justify-content:center; padding:16px;">
+    <div style="background:#fff; border-radius:18px; width:100%; max-width:420px; padding:22px; box-shadow:0 20px 50px rgba(15,23,42,0.28);">
+      <h3 style="margin-bottom:4px; font-size:1.08rem;">Manual Fund Adjustment</h3>
+      <p id="fmUserLabel" style="font-size:0.82rem; color:#64748b; margin-bottom:14px;"></p>
+      <label style="display:block; font-size:0.78rem; font-weight:700; margin-bottom:4px;">Select Wallet</label>
+      <select id="fmWallet" style="width:100%; padding:10px; border:1px solid #cbd5e1; border-radius:10px; margin-bottom:12px; font-family:inherit;">
+        <option value="ad_balance">Advertiser Wallet (ad_balance)</option>
+        <option value="available_balance">Earner Available Wallet (available_balance)</option>
+      </select>
+      <label style="display:block; font-size:0.78rem; font-weight:700; margin-bottom:4px;">Amount (₹) — use negative like -100 to deduct</label>
+      <input id="fmAmount" type="number" step="0.01" value="100" style="width:100%; padding:10px; border:1px solid #cbd5e1; border-radius:10px; margin-bottom:12px; font-family:inherit;" />
+      <label style="display:block; font-size:0.78rem; font-weight:700; margin-bottom:4px;">Note / Reference</label>
+      <input id="fmNote" type="text" placeholder="Manual admin credit" value="Manual admin adjustment" style="width:100%; padding:10px; border:1px solid #cbd5e1; border-radius:10px; margin-bottom:10px; font-family:inherit;" />
+      <div id="fmError" style="display:none; font-size:0.8rem; color:#dc2626; font-weight:700; background:#fee2e2; padding:8px 10px; border-radius:8px; margin-bottom:10px;"></div>
+      <div style="display:flex; gap:8px; justify-content:flex-end;">
+        <button type="button" class="btn btn-ghost" onclick="closeFundModal()">Cancel</button>
+        <button type="button" id="fmSubmitBtn" class="btn btn-green" onclick="submitManualFund()">Apply Fund</button>
+      </div>
+    </div>
+  </div>
+
   <div class="toast" id="toast"></div>
 
   <script>
@@ -203,34 +225,79 @@
       loadAdminData();
     };
 
-    window.manualAdjustFund = async (userId, email, curAd, curAvail) => {
-      const walletChoice = prompt(`Manual Fund for ${email}\nType wallet:\n1 = Advertiser Wallet (Current: ₹${Number(curAd || 0).toFixed(2)})\n2 = Earner Available Wallet (Current: ₹${Number(curAvail || 0).toFixed(2)})`, "1");
-      if (walletChoice !== "1" && walletChoice !== "2") return;
-      const amtStr = prompt("Enter amount in ₹ (use negative like -100 to deduct):", "100");
-      if (amtStr === null) return;
-      const amt = Number(amtStr);
-      if (!Number.isFinite(amt) || amt === 0) return toast("Invalid amount.");
-      const note = (prompt("Reason / Reference note:", "Manual admin adjustment") || "Manual admin adjustment").trim();
+    let activeFundUser = null;
 
-      const isAd = walletChoice === "1";
-      const col = isAd ? "ad_balance" : "available_balance";
-      const oldBal = isAd ? Number(curAd || 0) : Number(curAvail || 0);
+    window.manualAdjustFund = (userId, email, curAd, curAvail) => {
+      activeFundUser = { id: userId, email, curAd: Number(curAd || 0), curAvail: Number(curAvail || 0) };
+      document.getElementById("fmUserLabel").textContent = `${email} — Ad Wallet: ₹${activeFundUser.curAd.toFixed(2)} | Available: ₹${activeFundUser.curAvail.toFixed(2)}`;
+      document.getElementById("fmAmount").value = "100";
+      document.getElementById("fmNote").value = "Manual admin adjustment";
+      const errBox = document.getElementById("fmError");
+      errBox.style.display = "none";
+      errBox.textContent = "";
+      document.getElementById("fundModal").style.display = "flex";
+    };
+
+    window.closeFundModal = () => {
+      document.getElementById("fundModal").style.display = "none";
+      activeFundUser = null;
+    };
+
+    window.submitManualFund = async () => {
+      if (!activeFundUser) return;
+      const col = document.getElementById("fmWallet").value;
+      const amt = Number(document.getElementById("fmAmount").value);
+      const note = (document.getElementById("fmNote").value || "Manual admin adjustment").trim();
+      const errBox = document.getElementById("fmError");
+      const btn = document.getElementById("fmSubmitBtn");
+
+      errBox.style.display = "none";
+      if (!Number.isFinite(amt) || amt === 0) {
+        errBox.textContent = "Please enter a valid non-zero amount.";
+        errBox.style.display = "block";
+        return;
+      }
+
+      const isAd = col === "ad_balance";
+      const oldBal = isAd ? activeFundUser.curAd : activeFundUser.curAvail;
       const newBal = Math.max(0, Number((oldBal + amt).toFixed(2)));
 
-      const { error: uErr } = await sb.from("profiles").update({ [col]: newBal }).eq("id", userId);
-      if (uErr) return toast("Error updating balance: " + uErr.message);
+      btn.disabled = true;
+      btn.textContent = "Saving...";
+      try {
+        const { data: updated, error: uErr } = await sb
+          .from("profiles")
+          .update({ [col]: newBal })
+          .eq("id", activeFundUser.id)
+          .select("id, ad_balance, available_balance");
 
-      const txType = isAd ? "deposit_upi" : "task_reward";
-      await sb.from("transactions").insert({
-        user_id: userId,
-        type: txType,
-        amount_inr: Math.abs(amt),
-        gateway_ref: `MANUAL (${amt >= 0 ? '+' : '-'}₹${Math.abs(amt)}): ${note}`,
-        status: "completed"
-      });
+        if (uErr) throw new Error(uErr.message);
+        if (!updated || !updated.length) {
+          throw new Error("Blocked by Supabase RLS policy (0 rows updated). Run Admin RLS SQL with WITH CHECK.");
+        }
 
-      toast(`Updated ${email} (${isAd ? 'Ad Wallet' : 'Available'}) → ₹${newBal.toFixed(2)}`);
-      loadAdminData();
+        const txType = isAd ? "deposit_upi" : "task_reward";
+        const { error: txErr } = await sb.from("transactions").insert({
+          user_id: activeFundUser.id,
+          type: txType,
+          amount_inr: Math.abs(amt),
+          gateway_ref: `MANUAL (${amt >= 0 ? '+' : '-'}₹${Math.abs(amt)}): ${note}`,
+          status: "completed"
+        });
+        if (txErr) {
+          toast("Balance updated, transaction log warning: " + txErr.message);
+        } else {
+          toast(`Updated ${activeFundUser.email} (${isAd ? 'Ad Wallet' : 'Available'}) → ₹${newBal.toFixed(2)}`);
+        }
+        closeFundModal();
+        loadAdminData();
+      } catch (e) {
+        errBox.textContent = "Error: " + e.message;
+        errBox.style.display = "block";
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Apply Fund";
+      }
     };
 
     async function loadAdminData() {

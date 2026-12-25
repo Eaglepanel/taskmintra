@@ -9,6 +9,7 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="supabase-config.js"></script>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <script src="https://sdk.cashfree.com/js/v3/cashfree.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -823,17 +824,33 @@
         return;
       }
 
-      // UPI: record pending request until Cashfree checkout order API is connected
-      const { error } = await sb.from("transactions").insert({
-        user_id: sData.session.user.id,
-        type: "deposit_upi",
-        amount_inr: inr,
-        gateway_ref: "UPI pending verification",
-        status: "pending"
-      });
-      if (error) return showToast("Error: " + error.message);
-      pushAlert(`⏳ Deposit request (₹${inr}) awaiting verification`);
-      showToast(`Deposit request submitted (pending verification — no fake balance added).`);
+      // UPI: create live Cashfree PG checkout session via Cloudflare Worker
+      addFundBtnEl.disabled = true;
+      addFundBtnEl.textContent = "Opening Cashfree UPI...";
+      try {
+        const resp = await fetch("https://wild-recipe-9338taskmintrapayments.lovenageri.workers.dev/api/create-cashfree-order", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer " + sData.session.access_token
+          },
+          body: JSON.stringify({ amount_inr: inr })
+        });
+        const data = await resp.json();
+        if (!resp.ok || !data.payment_session_id) {
+          throw new Error(data.error || "Could not start Cashfree checkout.");
+        }
+        const cf = Cashfree({ mode: data.mode || "production" });
+        await cf.checkout({
+          paymentSessionId: data.payment_session_id,
+          redirectTarget: "_self"
+        });
+      } catch (err) {
+        showToast("UPI Error: " + err.message);
+      } finally {
+        addFundBtnEl.disabled = false;
+        syncDepositUI();
+      }
     });
 
     document.getElementById("withdrawBtn").addEventListener("click", async () => {
