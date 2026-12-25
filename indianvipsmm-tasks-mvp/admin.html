@@ -166,13 +166,13 @@
       </div>
     </div>
 
-    <!-- 6. All Registered Users + Total Earned -->
+    <!-- 6. All Registered Users + Advertised & Earned Totals -->
     <div class="card">
-      <h2><span>Registered Users &amp; Earnings</span><span class="pill cyan" id="userListCount">0</span></h2>
+      <h2><span>Registered Users (Full Breakdown)</span><span class="pill cyan" id="userListCount">0</span></h2>
       <div class="table-wrap">
         <table>
-          <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>UPI ID</th><th>Total Earned</th><th>Available</th><th>Trust</th></tr></thead>
-          <tbody id="usersTable"><tr><td colspan="7" class="empty">Loading...</td></tr></tbody>
+          <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>UPI ID</th><th>Total Advertised</th><th>Total Earned</th><th>Available</th><th>Trust</th></tr></thead>
+          <tbody id="usersTable"><tr><td colspan="8" class="empty">Loading...</td></tr></tbody>
         </table>
       </div>
     </div>
@@ -220,11 +220,15 @@
       const txs = txns || [];
       const submissions = subs || [];
 
-      // Calculate total earned per user from reward transactions
+      // Calculate total earned & total advertised per user from transactions
       const earnedMap = {};
+      const advertisedMap = {};
       txs.forEach(t => {
         if (["task_reward", "referral_bonus", "streak_bonus"].includes(t.type) && t.status === "completed") {
           earnedMap[t.user_id] = (earnedMap[t.user_id] || 0) + Number(t.amount_inr || 0);
+        }
+        if (["deposit_upi", "deposit_usdt", "campaign_spend"].includes(t.type) && t.status === "completed") {
+          advertisedMap[t.user_id] = (advertisedMap[t.user_id] || 0) + Number(t.amount_inr || 0);
         }
       });
 
@@ -302,16 +306,17 @@
 
       // Users Table
       document.getElementById("usersTable").innerHTML = !users.length
-        ? `<tr><td colspan="7" class="empty">No users loaded. Make sure Admin RLS SQL is executed in Supabase.</td></tr>`
+        ? `<tr><td colspan="8" class="empty">No users loaded. Make sure Admin RLS SQL is executed in Supabase.</td></tr>`
         : users.map(u => `
           <tr>
             <td><strong>${esc(u.full_name || "User")}</strong></td>
             <td>${esc(u.email)}</td>
             <td><span class="pill ${u.role === 'admin' ? 'red' : 'cyan'}">${esc(u.role)}</span></td>
             <td>${esc(u.upi_id || "—")}</td>
+            <td style="color:#0284c7;font-weight:700;">₹${(advertisedMap[u.id] || 0).toFixed(0)}</td>
             <td style="color:#16a34a;font-weight:700;">₹${(earnedMap[u.id] || 0).toFixed(0)}</td>
             <td>₹${Number(u.available_balance || 0).toFixed(0)}</td>
-            <td>${u.trust_score ?? 75}%</td>
+            <td>${u.trust_score ?? 0}%</td>
           </tr>
         `).join("");
 

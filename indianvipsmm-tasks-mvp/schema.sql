@@ -27,7 +27,7 @@ create table if not exists public.campaigns (
   title text not null,
   target_url text not null,
   instructions text not null,
-  reward_inr numeric(10,2) not null check (reward_inr >= 4),
+  reward_inr numeric(10,2) not null check (reward_inr >= 2),
   platform_fee_inr numeric(10,2) not null default 0,
   is_featured boolean not null default false,
   total_slots integer not null check (total_slots >= 5),
