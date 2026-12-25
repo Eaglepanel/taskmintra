@@ -248,20 +248,24 @@
         const curStreak = Number(prof.streak_days || 0);
 
         if (status === "approved") {
-          await sb.from("profiles").update({
+          const { data: pUpd, error: pErr } = await sb.from("profiles").update({
             available_balance: Number((curAvail + reward).toFixed(2)),
             pending_balance: Math.max(0, Number((curPend - reward).toFixed(2))),
             trust_score: Math.min(100, curTrust + 2),
             streak_days: Math.min(7, curStreak + 1)
-          }).eq("id", sub.earner_id);
+          }).eq("id", sub.earner_id).select("id, available_balance");
+          if (pErr || !pUpd || !pUpd.length) {
+            return toast("Wallet update FAILED: " + (pErr?.message || "Blocked by RLS"));
+          }
 
-          await sb.from("transactions").insert({
+          const { error: txErr } = await sb.from("transactions").insert({
             user_id: sub.earner_id,
             type: "task_reward",
             amount_inr: reward,
             gateway_ref: `SUB:${sub.id}`,
             status: "completed"
           });
+          if (txErr) toast("Wallet credited, tx log error: " + txErr.message);
 
           if (sub.campaigns && Number(sub.campaigns.remaining_slots) > 0) {
             const newSlots = Math.max(0, Number(sub.campaigns.remaining_slots) - 1);
@@ -271,10 +275,11 @@
             }).eq("id", sub.campaign_id);
           }
         } else {
-          await sb.from("profiles").update({
+          const { error: rErr } = await sb.from("profiles").update({
             pending_balance: Math.max(0, Number((curPend - reward).toFixed(2))),
             trust_score: Math.max(0, curTrust - 5)
-          }).eq("id", sub.earner_id);
+          }).eq("id", sub.earner_id).select("id");
+          if (rErr) return toast("Reject update error: " + rErr.message);
         }
       }
 
