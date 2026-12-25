@@ -913,9 +913,13 @@
       }
 
       const roleLabel = role === "advertiser" ? "Advertiser" : role === "earner" ? "Earner" : role.toUpperCase();
+      const adminLink = role === "admin"
+        ? `<a href="/admin" class="btn" style="text-decoration:none; background:#dc2626; color:#fff; border:1px solid #b91c1c;">Admin Panel →</a>`
+        : "";
       const area = document.getElementById("authArea");
       if (area) {
         area.innerHTML = `
+          ${adminLink}
           <span class="pill cyan" style="margin:0; padding:6px 10px;">${esc(displayName)} • ${esc(roleLabel)}</span>
           <a href="auth.html?mode=reset" class="btn btn-ghost" style="text-decoration:none;">Change Password</a>
           <button class="btn btn-ghost" id="logoutBtn">Logout</button>
