@@ -333,7 +333,16 @@
           </tr>
         `).join("");
 
-      badge.textContent = "LIVE ✓";
+      badge.textContent = "REALTIME LIVE ●";
+    }
+
+    function subscribeRealtime() {
+      sb.channel("taskmintra-admin-realtime")
+        .on("postgres_changes", { event: "*", schema: "public", table: "profiles" }, loadAdminData)
+        .on("postgres_changes", { event: "*", schema: "public", table: "campaigns" }, loadAdminData)
+        .on("postgres_changes", { event: "*", schema: "public", table: "transactions" }, loadAdminData)
+        .on("postgres_changes", { event: "*", schema: "public", table: "submissions" }, loadAdminData)
+        .subscribe();
     }
 
     document.addEventListener("DOMContentLoaded", async () => {
@@ -350,6 +359,7 @@
       });
       document.getElementById("refreshBtn").addEventListener("click", loadAdminData);
       loadAdminData();
+      subscribeRealtime();
     });
   </script>
 </body>

@@ -861,7 +861,7 @@
         state.avail = Number(profile.available_balance || 0);
         state.pending = Number(profile.pending_balance || 0);
         state.adWallet = Number(profile.ad_balance || 0);
-        state.trust = Number(profile.trust_score ?? 75);
+        state.trust = Number(profile.trust_score ?? 0);
         state.streak = Number(profile.streak_days || 0);
         updateStats();
         renderStreak();
