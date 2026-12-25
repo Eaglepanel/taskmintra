@@ -73,7 +73,30 @@
         <input id="inPass" type="password" placeholder="Enter password" required />
         <button type="button" class="eye-btn" onclick="togglePass('inPass', this)">Show</button>
       </div>
+      <div style="text-align:right; margin:-6px 0 12px;">
+        <button type="button" id="forgotLink" style="border:none; background:transparent; color:var(--accent); font-size:0.78rem; font-weight:600; cursor:pointer; font-family:inherit;">Forgot password?</button>
+      </div>
       <button class="btn-primary" id="inBtn" type="submit">Sign In</button>
+    </form>
+
+    <!-- FORGOT PASSWORD -->
+    <form id="forgotForm" class="hidden">
+      <label for="fpEmail">Registered Email</label>
+      <input id="fpEmail" type="email" placeholder="you@example.com" required />
+      <button class="btn-primary" id="fpBtn" type="submit">Send Reset Link</button>
+      <div style="text-align:center; margin-top:12px;">
+        <button type="button" id="backToSignIn" style="border:none; background:transparent; color:var(--muted); font-size:0.8rem; font-weight:600; cursor:pointer; font-family:inherit;">← Back to Sign In</button>
+      </div>
+    </form>
+
+    <!-- SET NEW PASSWORD (after clicking email reset link) -->
+    <form id="resetForm" class="hidden">
+      <label for="newPass">New Password</label>
+      <div class="input-wrap">
+        <input id="newPass" type="password" placeholder="Min 6 characters" minlength="6" required />
+        <button type="button" class="eye-btn" onclick="togglePass('newPass', this)">Show</button>
+      </div>
+      <button class="btn-primary" id="resetBtn" type="submit">Update Password</button>
     </form>
 
     <!-- SIGN UP -->
@@ -108,13 +131,23 @@
     const tabUp = document.getElementById("tabSignUp");
     const formIn = document.getElementById("signInForm");
     const formUp = document.getElementById("signUpForm");
+    const formFp = document.getElementById("forgotForm");
+    const formReset = document.getElementById("resetForm");
     const msgBox = document.getElementById("statusMsg");
 
+    const urlMode = new URLSearchParams(window.location.search).get("mode");
+    const isResetMode = urlMode === "reset" || window.location.hash.includes("type=recovery");
+
     sb.auth.getSession().then(({ data }) => {
-      if (data && data.session) window.location.replace("dashboard.html");
+      if (data && data.session && !isResetMode) window.location.replace("dashboard.html");
     });
 
-    if (new URLSearchParams(window.location.search).get("mode") === "signup") showSignUp();
+    if (isResetMode) {
+      formIn.classList.add("hidden"); formUp.classList.add("hidden");
+      formFp.classList.add("hidden"); formReset.classList.remove("hidden");
+    } else if (urlMode === "signup") {
+      showSignUp();
+    }
 
     document.querySelectorAll(".role-opt").forEach(opt => {
       opt.addEventListener("click", () => {
@@ -140,12 +173,46 @@
 
     function showSignIn() {
       tabIn.classList.add("active"); tabUp.classList.remove("active");
-      formIn.classList.remove("hidden"); formUp.classList.add("hidden"); clearMsg();
+      formIn.classList.remove("hidden"); formUp.classList.add("hidden");
+      formFp.classList.add("hidden"); formReset.classList.add("hidden"); clearMsg();
     }
     function showSignUp() {
       tabUp.classList.add("active"); tabIn.classList.remove("active");
-      formUp.classList.remove("hidden"); formIn.classList.add("hidden"); clearMsg();
+      formUp.classList.remove("hidden"); formIn.classList.add("hidden");
+      formFp.classList.add("hidden"); formReset.classList.add("hidden"); clearMsg();
     }
+    document.getElementById("forgotLink").addEventListener("click", () => {
+      formIn.classList.add("hidden"); formUp.classList.add("hidden");
+      formFp.classList.remove("hidden"); clearMsg();
+    });
+    document.getElementById("backToSignIn").addEventListener("click", showSignIn);
+
+    formFp.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      clearMsg();
+      const btn = document.getElementById("fpBtn");
+      const email = document.getElementById("fpEmail").value.trim().toLowerCase();
+      btn.disabled = true; btn.textContent = "Sending link...";
+      const { error } = await sb.auth.resetPasswordForEmail(email, {
+        redirectTo: `${window.location.origin}/auth.html?mode=reset`
+      });
+      btn.disabled = false; btn.textContent = "Send Reset Link";
+      if (error) return showMsg(error.message);
+      showMsg("Password reset link sent! Check your email inbox.", true);
+    });
+
+    formReset.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      clearMsg();
+      const btn = document.getElementById("resetBtn");
+      const newPassword = document.getElementById("newPass").value;
+      btn.disabled = true; btn.textContent = "Updating...";
+      const { error } = await sb.auth.updateUser({ password: newPassword });
+      btn.disabled = false; btn.textContent = "Update Password";
+      if (error) return showMsg(error.message);
+      showMsg("Password updated! Opening dashboard...", true);
+      setTimeout(() => { window.location.href = "dashboard.html"; }, 800);
+    });
     tabIn.addEventListener("click", showSignIn);
     tabUp.addEventListener("click", showSignUp);
 
