@@ -207,12 +207,25 @@
       const badge = document.getElementById("syncStatus");
       badge.textContent = "SYNCING...";
 
-      const [{ data: profiles }, { data: campaigns }, { data: txns }, { data: subs }] = await Promise.all([
+      const [pRes, cRes, tRes, sRes] = await Promise.all([
         sb.from("profiles").select("id, full_name, email, role, upi_id, available_balance, pending_balance, trust_score, is_banned").order("created_at", { ascending: false }),
         sb.from("campaigns").select("id, title, category, reward_inr, platform_fee_inr, total_slots, remaining_slots, status, created_at").order("created_at", { ascending: false }),
         sb.from("transactions").select("id, user_id, type, amount_inr, gateway_ref, status, created_at").order("created_at", { ascending: false }),
         sb.from("submissions").select("id, campaign_id, earner_id, proof_username, status, created_at").order("created_at", { ascending: false })
       ]);
+
+      const firstErr = pRes.error || cRes.error || tRes.error || sRes.error;
+      if (firstErr) {
+        badge.textContent = "RLS / DB ERROR";
+        badge.className = "pill red";
+        document.getElementById("usersTable").innerHTML = `<tr><td colspan="8" style="color:#dc2626;font-weight:700;">Supabase Error: ${esc(firstErr.message)}</td></tr>`;
+        return;
+      }
+
+      const profiles = pRes.data;
+      const campaigns = cRes.data;
+      const txns = tRes.data;
+      const subs = sRes.data;
 
       const users = profiles || [];
       const userMap = Object.fromEntries(users.map(u => [u.id, u]));
