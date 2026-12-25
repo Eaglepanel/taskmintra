@@ -348,7 +348,7 @@
           <p style="font-size:0.82rem; color:var(--muted); margin-bottom:10px;">Add funds once via <strong>UPI</strong> or automatic <strong>USDT (2328.io)</strong> — synced with your Main SMM Panel & Tasks wallet.</p>
           <label for="depositMethod">Payment Method</label>
           <select id="depositMethod">
-            <option value="UPI">UPI (Razorpay / Cashfree — INR)</option>
+            <option value="UPI">UPI (Cashfree — INR)</option>
             <option value="USDT">USDT Crypto (2328.io Auto-Gateway)</option>
           </select>
           <label for="addFundAmt" id="depositAmtLabel">Deposit Amount (₹)</label>
@@ -793,19 +793,46 @@
       if (!isUsdt && rawAmt < 100) return showToast("Minimum UPI deposit is ₹100.");
       const inr = isUsdt ? rawAmt * USDT_RATE : rawAmt;
 
-      // Never credit wallet directly from browser! Record a PENDING deposit request in Supabase.
       const { data: sData } = await sb.auth.getSession();
-      if (sData && sData.session) {
-        const { error } = await sb.from("transactions").insert({
-          user_id: sData.session.user.id,
-          type: isUsdt ? "deposit_usdt" : "deposit_upi",
-          amount_inr: inr,
-          gateway_ref: isUsdt ? `${rawAmt} USDT (2328.io pending)` : "UPI pending verification",
-          status: "pending"
-        });
-        if (error) return showToast("Error: " + error.message);
+      if (!sData || !sData.session) return showToast("Please sign in again.");
+
+      if (isUsdt) {
+        addFundBtnEl.disabled = true;
+        addFundBtnEl.textContent = "Creating 2328.io Invoice...";
+        try {
+          const resp = await fetch("https://wild-recipe-9338taskmintrapayments.lovenageri.workers.dev/api/create-usdt-invoice", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "Authorization": "Bearer " + sData.session.access_token
+            },
+            body: JSON.stringify({ amount_usdt: rawAmt })
+          });
+          const data = await resp.json();
+          if (!resp.ok || !data.pay_url) {
+            throw new Error(data.error || "Could not create USDT payment link.");
+          }
+          showToast("Redirecting to 2328.io secure checkout...");
+          window.location.href = data.pay_url;
+        } catch (err) {
+          showToast("USDT Error: " + err.message);
+        } finally {
+          addFundBtnEl.disabled = false;
+          syncDepositUI();
+        }
+        return;
       }
-      pushAlert(`⏳ Deposit request (${isUsdt ? rawAmt + ' USDT' : '₹' + inr}) awaiting verification`);
+
+      // UPI: record pending request until Cashfree checkout order API is connected
+      const { error } = await sb.from("transactions").insert({
+        user_id: sData.session.user.id,
+        type: "deposit_upi",
+        amount_inr: inr,
+        gateway_ref: "UPI pending verification",
+        status: "pending"
+      });
+      if (error) return showToast("Error: " + error.message);
+      pushAlert(`⏳ Deposit request (₹${inr}) awaiting verification`);
       showToast(`Deposit request submitted (pending verification — no fake balance added).`);
     });
 

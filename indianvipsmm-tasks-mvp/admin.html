@@ -171,8 +171,8 @@
       <h2><span>Registered Users (Full Breakdown)</span><span class="pill cyan" id="userListCount">0</span></h2>
       <div class="table-wrap">
         <table>
-          <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>UPI ID</th><th>Total Advertised</th><th>Total Earned</th><th>Available</th><th>Trust</th></tr></thead>
-          <tbody id="usersTable"><tr><td colspan="8" class="empty">Loading...</td></tr></tbody>
+          <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>UPI ID</th><th>Ad Wallet</th><th>Total Advertised</th><th>Total Earned</th><th>Available</th><th>Trust</th><th>Action</th></tr></thead>
+          <tbody id="usersTable"><tr><td colspan="10" class="empty">Loading...</td></tr></tbody>
         </table>
       </div>
     </div>
@@ -203,12 +203,42 @@
       loadAdminData();
     };
 
+    window.manualAdjustFund = async (userId, email, curAd, curAvail) => {
+      const walletChoice = prompt(`Manual Fund for ${email}\nType wallet:\n1 = Advertiser Wallet (Current: ₹${Number(curAd || 0).toFixed(2)})\n2 = Earner Available Wallet (Current: ₹${Number(curAvail || 0).toFixed(2)})`, "1");
+      if (walletChoice !== "1" && walletChoice !== "2") return;
+      const amtStr = prompt("Enter amount in ₹ (use negative like -100 to deduct):", "100");
+      if (amtStr === null) return;
+      const amt = Number(amtStr);
+      if (!Number.isFinite(amt) || amt === 0) return toast("Invalid amount.");
+      const note = (prompt("Reason / Reference note:", "Manual admin adjustment") || "Manual admin adjustment").trim();
+
+      const isAd = walletChoice === "1";
+      const col = isAd ? "ad_balance" : "available_balance";
+      const oldBal = isAd ? Number(curAd || 0) : Number(curAvail || 0);
+      const newBal = Math.max(0, Number((oldBal + amt).toFixed(2)));
+
+      const { error: uErr } = await sb.from("profiles").update({ [col]: newBal }).eq("id", userId);
+      if (uErr) return toast("Error updating balance: " + uErr.message);
+
+      const txType = isAd ? "deposit_upi" : "task_reward";
+      await sb.from("transactions").insert({
+        user_id: userId,
+        type: txType,
+        amount_inr: Math.abs(amt),
+        gateway_ref: `MANUAL (${amt >= 0 ? '+' : '-'}₹${Math.abs(amt)}): ${note}`,
+        status: "completed"
+      });
+
+      toast(`Updated ${email} (${isAd ? 'Ad Wallet' : 'Available'}) → ₹${newBal.toFixed(2)}`);
+      loadAdminData();
+    };
+
     async function loadAdminData() {
       const badge = document.getElementById("syncStatus");
       badge.textContent = "SYNCING...";
 
       const [pRes, cRes, tRes, sRes] = await Promise.all([
-        sb.from("profiles").select("id, full_name, email, role, upi_id, available_balance, pending_balance, trust_score, is_banned").order("created_at", { ascending: false }),
+        sb.from("profiles").select("id, full_name, email, role, upi_id, ad_balance, available_balance, pending_balance, trust_score, is_banned").order("created_at", { ascending: false }),
         sb.from("campaigns").select("id, title, category, reward_inr, platform_fee_inr, total_slots, remaining_slots, status, created_at").order("created_at", { ascending: false }),
         sb.from("transactions").select("id, user_id, type, amount_inr, gateway_ref, status, created_at").order("created_at", { ascending: false }),
         sb.from("submissions").select("id, campaign_id, earner_id, proof_username, status, created_at").order("created_at", { ascending: false })
@@ -218,7 +248,7 @@
       if (firstErr) {
         badge.textContent = "RLS / DB ERROR";
         badge.className = "pill red";
-        document.getElementById("usersTable").innerHTML = `<tr><td colspan="8" style="color:#dc2626;font-weight:700;">Supabase Error: ${esc(firstErr.message)}</td></tr>`;
+        document.getElementById("usersTable").innerHTML = `<tr><td colspan="10" style="color:#dc2626;font-weight:700;">Supabase Error: ${esc(firstErr.message)}</td></tr>`;
         return;
       }
 
@@ -319,17 +349,19 @@
 
       // Users Table
       document.getElementById("usersTable").innerHTML = !users.length
-        ? `<tr><td colspan="8" class="empty">No users loaded. Make sure Admin RLS SQL is executed in Supabase.</td></tr>`
+        ? `<tr><td colspan="10" class="empty">No users loaded. Make sure Admin RLS SQL is executed in Supabase.</td></tr>`
         : users.map(u => `
           <tr>
             <td><strong>${esc(u.full_name || "User")}</strong></td>
             <td>${esc(u.email)}</td>
             <td><span class="pill ${u.role === 'admin' ? 'red' : 'cyan'}">${esc(u.role)}</span></td>
             <td>${esc(u.upi_id || "—")}</td>
+            <td style="color:#7c3aed;font-weight:700;">₹${Number(u.ad_balance || 0).toFixed(0)}</td>
             <td style="color:#0284c7;font-weight:700;">₹${(advertisedMap[u.id] || 0).toFixed(0)}</td>
             <td style="color:#16a34a;font-weight:700;">₹${(earnedMap[u.id] || 0).toFixed(0)}</td>
             <td>₹${Number(u.available_balance || 0).toFixed(0)}</td>
             <td>${u.trust_score ?? 0}%</td>
+            <td><button class="btn btn-green" onclick="manualAdjustFund('${u.id}','${esc(u.email).replace(/'/g, "")}',${Number(u.ad_balance || 0)},${Number(u.available_balance || 0)})">+₹ Fund</button></td>
           </tr>
         `).join("");
 
