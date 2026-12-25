@@ -484,13 +484,16 @@
 
     function renderTasks() {
       const filtered = [...state.tasks]
+        .filter(t => Number(t.left) > 0)
         .sort((a, b) => Number(b.featured) - Number(a.featured));
 
       document.getElementById("taskCountPill").textContent = `${filtered.length} live`;
       document.getElementById("taskList").innerHTML = !filtered.length
         ? `<div class="empty" style="padding:18px;text-align:center;">No live tasks right now. Real campaigns launched by advertisers will appear here automatically.</div>`
-        : filtered.map(t => `
-        <div class="task-item ${t.featured ? 'featured' : ''}" onclick="openProof(${t.id})" style="cursor:pointer;">
+        : filtered.map(t => {
+          const safeId = esc(String(t.id)).replace(/'/g, "");
+          return `
+        <div class="task-item ${t.featured ? 'featured' : ''}" onclick="openProof('${safeId}')" style="cursor:pointer;">
           <div class="task-meta">
             <div class="task-title">
               ${t.featured ? '<span class="pill featured">★ FEATURED</span>' : ''}
@@ -506,10 +509,11 @@
           </div>
           <div style="display:flex; align-items:center; gap:12px;">
             <span class="reward">₹${t.reward}</span>
-            <button class="btn btn-primary" onclick="event.stopPropagation(); openProof(${t.id})">Do Task</button>
+            <button class="btn btn-primary" onclick="event.stopPropagation(); openProof('${safeId}')">Do Task</button>
           </div>
         </div>
-      `).join("");
+      `;
+        }).join("");
 
       document.getElementById("adTracker").innerHTML = state.tasks.map(t => {
         const done = t.total - t.left;
@@ -603,9 +607,9 @@
     }
 
     window.openProof = (id) => {
-      const t = state.tasks.find(x => x.id === id);
+      const t = state.tasks.find(x => String(x.id) === String(id));
       if (!t || t.left <= 0) return;
-      activeTaskId = id;
+      activeTaskId = t.id;
       document.getElementById("modalTitle").textContent = t.title;
       document.getElementById("modalInst").textContent = `${t.inst} (Reward: ₹${t.reward})`;
       const linkBtn = document.getElementById("modalTaskLink");
@@ -1028,12 +1032,17 @@
     }
 
     async function loadLiveCampaigns() {
-      const { data: rows } = await sb
+      const { data: rows, error } = await sb
         .from("campaigns")
         .select("id, category, title, target_url, instructions, reward_inr, is_featured, total_slots, remaining_slots")
         .eq("status", "active")
         .order("is_featured", { ascending: false })
         .order("created_at", { ascending: false });
+      if (error) {
+        document.getElementById("taskList").innerHTML =
+          `<div style="padding:14px;color:#dc2626;font-weight:700;background:#fee2e2;border-radius:10px;">Tasks load error: ${esc(error.message)}</div>`;
+        return;
+      }
       state.tasks = (rows || []).map(c => ({
         id: c.id,
         type: c.category,
@@ -1043,13 +1052,18 @@
         link: c.target_url,
         inst: c.instructions,
         reward: Number(c.reward_inr || 0),
-        left: c.remaining_slots,
-        total: c.total_slots
+        left: Number(c.remaining_slots || 0),
+        total: Number(c.total_slots || 0)
       }));
       renderTasks();
     }
 
-    initAuthHeader().then(loadLiveCampaigns);
+    initAuthHeader().then(() => {
+      loadLiveCampaigns();
+      sb.channel("taskmintra-live-campaigns")
+        .on("postgres_changes", { event: "*", schema: "public", table: "campaigns" }, loadLiveCampaigns)
+        .subscribe();
+    });
     updateStats(); renderStreak(); renderTasks(); renderHistory(); renderAdmin(); updateCostPreview();
   </script>
 </body>
