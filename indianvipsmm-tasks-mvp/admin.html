@@ -219,9 +219,66 @@
     };
 
     window.updateSubmission = async (id, status) => {
-      const { error } = await sb.from("submissions").update({ status, reviewed_at: new Date().toISOString() }).eq("id", id);
+      // Load submission + campaign reward + earner profile so approval actually credits wallet!
+      const { data: sub, error: sLoadErr } = await sb
+        .from("submissions")
+        .select("id, earner_id, campaign_id, status, campaigns(reward_inr, title, remaining_slots)")
+        .eq("id", id)
+        .single();
+      if (sLoadErr || !sub) return toast("Error loading submission: " + (sLoadErr?.message || "Not found"));
+      if (sub.status !== "pending") return toast(`Already ${sub.status}.`);
+
+      const reward = Number((sub.campaigns && sub.campaigns.reward_inr) || 0);
+      const { error } = await sb
+        .from("submissions")
+        .update({ status, reviewed_at: new Date().toISOString() })
+        .eq("id", id);
       if (error) return toast("Error: " + error.message);
-      toast(`Submission ${status}!`);
+
+      const { data: prof } = await sb
+        .from("profiles")
+        .select("available_balance, pending_balance, trust_score, streak_days")
+        .eq("id", sub.earner_id)
+        .single();
+
+      if (prof) {
+        const curAvail = Number(prof.available_balance || 0);
+        const curPend = Number(prof.pending_balance || 0);
+        const curTrust = Number(prof.trust_score || 0);
+        const curStreak = Number(prof.streak_days || 0);
+
+        if (status === "approved") {
+          await sb.from("profiles").update({
+            available_balance: Number((curAvail + reward).toFixed(2)),
+            pending_balance: Math.max(0, Number((curPend - reward).toFixed(2))),
+            trust_score: Math.min(100, curTrust + 2),
+            streak_days: Math.min(7, curStreak + 1)
+          }).eq("id", sub.earner_id);
+
+          await sb.from("transactions").insert({
+            user_id: sub.earner_id,
+            type: "task_reward",
+            amount_inr: reward,
+            gateway_ref: `SUB:${sub.id}`,
+            status: "completed"
+          });
+
+          if (sub.campaigns && Number(sub.campaigns.remaining_slots) > 0) {
+            const newSlots = Math.max(0, Number(sub.campaigns.remaining_slots) - 1);
+            await sb.from("campaigns").update({
+              remaining_slots: newSlots,
+              status: newSlots === 0 ? "completed" : "active"
+            }).eq("id", sub.campaign_id);
+          }
+        } else {
+          await sb.from("profiles").update({
+            pending_balance: Math.max(0, Number((curPend - reward).toFixed(2))),
+            trust_score: Math.max(0, curTrust - 5)
+          }).eq("id", sub.earner_id);
+        }
+      }
+
+      toast(`Submission ${status}! ${status === 'approved' ? `₹${reward} credited to Earner.` : ''}`);
       loadAdminData();
     };
 

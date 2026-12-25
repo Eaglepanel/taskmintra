@@ -539,19 +539,24 @@
         el.innerHTML = `<div class="empty">Complete a task to see live approval status & dispute option.</div>`;
         return;
       }
-      el.innerHTML = state.history.map(h => `
+      el.innerHTML = state.history.map(h => {
+        const proofHtml = /^https?:\/\//i.test(String(h.proof || ""))
+          ? `<a href="${esc(h.proof)}" target="_blank" rel="noopener" style="color:#0284c7;font-weight:700;text-decoration:none;">View Proof ↗</a>`
+          : esc(h.proof || "—");
+        return `
         <div class="task-item">
           <div class="task-meta">
             <div class="task-title">
-              <span class="pill ${h.status === 'approved' ? 'green' : h.status === 'rejected' ? 'red' : 'amber'}">${h.status.toUpperCase()}</span>
+              <span class="pill ${h.status === 'approved' ? 'green' : h.status === 'rejected' ? 'red' : 'amber'}">${esc(String(h.status || 'pending').toUpperCase())}</span>
               ${esc(h.taskTitle)}
             </div>
-            <div class="task-sub">Proof: ${esc(h.proof)} • Reward: ₹${h.reward} ${h.status === 'pending' ? '• Auto-approves in 23h 59m' : ''}</div>
+            <div class="task-sub">Proof: ${proofHtml} • Reward: ₹${h.reward} ${h.status === 'pending' ? '• Pending Admin Review (24h)' : ''}</div>
           </div>
-          ${h.status === 'rejected' && !h.appealed ? `<button class="btn btn-amber" onclick="openDispute(${h.id})">Raise Dispute</button>` : ''}
+          ${h.status === 'rejected' && !h.appealed ? `<button class="btn btn-amber" onclick="openDispute('${esc(String(h.id))}')">Raise Dispute</button>` : ''}
           ${h.appealed ? `<span class="pill amber">Appeal Open</span>` : ''}
         </div>
-      `).join("");
+      `;
+      }).join("");
     }
 
     function renderAdmin() {
@@ -767,12 +772,12 @@
           return showToast("Submit Error: " + subErr.message);
         }
 
-        state.pending += t.reward;
-        t.left = Math.max(0, t.left - 1);
-        state.history.unshift({ id: Date.now(), taskId: t.id, taskTitle: t.title, user: proofUser, proof: proofFile.name, reward: t.reward, duplicate: false, status: "pending", appealed: false });
+        const newPending = Number((state.pending + t.reward).toFixed(2));
+        await sb.from("profiles").update({ pending_balance: newPending }).eq("id", userId);
         document.getElementById("proofModal").classList.add("hidden");
         pushAlert(`📩 New screenshot proof from ${proofUser} for ₹${t.reward}`);
-        updateStats(); renderTasks(); renderHistory();
+        await loadMySubmissions(userId);
+        await loadLiveCampaigns();
         showToast("Screenshot uploaded & saved! Pending 24h verification.");
       } finally {
         btn.disabled = false;
@@ -1005,19 +1010,14 @@
 
     const sb = window.createTaskMintraClient();
 
-    async function initAuthHeader() {
-      const { data } = await sb.auth.getSession();
-      if (!data || !data.session) {
-        window.location.replace("auth.html");
-        return;
-      }
-      const user = data.session.user;
+    let currentUserId = null;
+
+    async function loadMyProfile(userId) {
       const { data: profile } = await sb
         .from("profiles")
         .select("full_name, role, available_balance, pending_balance, ad_balance, trust_score, streak_days")
-        .eq("id", user.id)
+        .eq("id", userId)
         .single();
-
       if (profile) {
         state.avail = Number(profile.available_balance || 0);
         state.pending = Number(profile.pending_balance || 0);
@@ -1027,6 +1027,49 @@
         updateStats();
         renderStreak();
       }
+      return profile;
+    }
+
+    async function loadMySubmissions(userId) {
+      const { data: rows, error } = await sb
+        .from("submissions")
+        .select("id, campaign_id, proof_username, proof_image_url, status, created_at, campaigns(title, reward_inr)")
+        .eq("earner_id", userId)
+        .order("created_at", { ascending: false });
+      if (error) {
+        console.error("Submissions load error:", error.message);
+        return;
+      }
+      const list = rows || [];
+      state.history = list.map(s => ({
+        id: s.id,
+        taskId: s.campaign_id,
+        taskTitle: (s.campaigns && s.campaigns.title) || "Task Submission",
+        user: s.proof_username,
+        proof: s.proof_image_url || "",
+        reward: Number((s.campaigns && s.campaigns.reward_inr) || 0),
+        status: s.status || "pending",
+        appealed: false
+      }));
+      const realPending = list
+        .filter(s => s.status === "pending")
+        .reduce((sum, s) => sum + Number((s.campaigns && s.campaigns.reward_inr) || 0), 0);
+      state.submissions = state.history.filter(h => h.status === "pending");
+      state.pending = Number(realPending.toFixed(2));
+      updateStats();
+      renderHistory();
+    }
+
+    async function initAuthHeader() {
+      const { data } = await sb.auth.getSession();
+      if (!data || !data.session) {
+        window.location.replace("auth.html");
+        return;
+      }
+      const user = data.session.user;
+      currentUserId = user.id;
+      const profile = await loadMyProfile(user.id);
+      await loadMySubmissions(user.id);
 
       const role = (profile && profile.role) || (user.user_metadata && user.user_metadata.role) || "both";
       const displayName = (profile && profile.full_name) || (user.user_metadata && user.user_metadata.full_name) || user.email || "User";
@@ -1100,8 +1143,14 @@
 
     initAuthHeader().then(() => {
       loadLiveCampaigns();
-      sb.channel("taskmintra-live-campaigns")
+      sb.channel("taskmintra-live-dashboard")
         .on("postgres_changes", { event: "*", schema: "public", table: "campaigns" }, loadLiveCampaigns)
+        .on("postgres_changes", { event: "*", schema: "public", table: "submissions" }, () => {
+          if (currentUserId) loadMySubmissions(currentUserId);
+        })
+        .on("postgres_changes", { event: "*", schema: "public", table: "profiles" }, () => {
+          if (currentUserId) loadMyProfile(currentUserId);
+        })
         .subscribe();
     });
     updateStats(); renderStreak(); renderTasks(); renderHistory(); renderAdmin(); updateCostPreview();
