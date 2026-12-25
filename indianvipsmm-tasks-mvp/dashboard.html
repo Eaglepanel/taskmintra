@@ -1013,11 +1013,15 @@
     let currentUserId = null;
 
     async function loadMyProfile(userId) {
-      const { data: profile } = await sb
+      const { data: profile, error } = await sb
         .from("profiles")
         .select("full_name, role, available_balance, pending_balance, ad_balance, trust_score, streak_days")
         .eq("id", userId)
         .single();
+      if (error) {
+        showToast("Profile load error: " + error.message);
+        return null;
+      }
       if (profile) {
         state.avail = Number(profile.available_balance || 0);
         state.pending = Number(profile.pending_balance || 0);
@@ -1099,9 +1103,16 @@
         area.innerHTML = `
           ${adminLink}
           <span class="pill cyan" style="margin:0; padding:6px 10px;">${esc(displayName)} • ${esc(roleLabel)}</span>
+          <button class="btn btn-ghost" id="syncDataBtn" title="Refresh balance & tasks">↻ Sync</button>
           <a href="auth.html?mode=reset" class="btn btn-ghost" style="text-decoration:none;">Change Password</a>
           <button class="btn btn-ghost" id="logoutBtn">Logout</button>
         `;
+        document.getElementById("syncDataBtn").addEventListener("click", async () => {
+          if (currentUserId) {
+            await Promise.all([loadMyProfile(currentUserId), loadMySubmissions(currentUserId), loadLiveCampaigns()]);
+            showToast("Synced latest balance & tasks!");
+          }
+        });
         document.getElementById("logoutBtn").addEventListener("click", async () => {
           await sb.auth.signOut();
           window.location.replace("auth.html");
@@ -1144,6 +1155,16 @@
 
     initAuthHeader().then(() => {
       loadLiveCampaigns();
+      const refreshAll = () => {
+        if (!currentUserId) return;
+        loadMyProfile(currentUserId);
+        loadMySubmissions(currentUserId);
+        loadLiveCampaigns();
+      };
+      document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState === "visible") refreshAll();
+      });
+      window.addEventListener("pageshow", (e) => { if (e.persisted) refreshAll(); });
       sb.channel("taskmintra-live-dashboard")
         .on("postgres_changes", { event: "*", schema: "public", table: "campaigns" }, loadLiveCampaigns)
         .on("postgres_changes", { event: "*", schema: "public", table: "submissions" }, () => {

@@ -266,14 +266,6 @@
             status: "completed"
           });
           if (txErr) toast("Wallet credited, tx log error: " + txErr.message);
-
-          if (sub.campaigns && Number(sub.campaigns.remaining_slots) > 0) {
-            const newSlots = Math.max(0, Number(sub.campaigns.remaining_slots) - 1);
-            await sb.from("campaigns").update({
-              remaining_slots: newSlots,
-              status: newSlots === 0 ? "completed" : "active"
-            }).eq("id", sub.campaign_id);
-          }
         } else {
           const { error: rErr } = await sb.from("profiles").update({
             pending_balance: Math.max(0, Number((curPend - reward).toFixed(2))),
