@@ -207,7 +207,7 @@
     <section class="stats">
       <div class="stat-card">
         <div class="stat-label">Available Balance (Unified)</div>
-        <div class="stat-value" id="statAvail">₹145.00</div>
+        <div class="stat-value" id="statAvail">₹0.00</div>
         <div class="stat-sub">Ready for UPI • indianvipsmm.com</div>
       </div>
       <div class="stat-card">
@@ -217,13 +217,13 @@
       </div>
       <div class="stat-card">
         <div class="stat-label">Advertiser Wallet</div>
-        <div class="stat-value" id="statAdWallet">₹3,500.00</div>
+        <div class="stat-value" id="statAdWallet">₹0.00</div>
         <div class="stat-sub">Synced with Main SMM Panel</div>
       </div>
       <a href="trust-score.html" class="stat-card" style="text-decoration:none; color:inherit; display:block; transition:border-color 0.15s ease;" onmouseover="this.style.borderColor='rgba(56,189,248,0.65)'" onmouseout="this.style.borderColor='rgba(148,163,184,0.16)'">
         <div class="stat-label" style="display:flex; justify-content:space-between;"><span>Trust Score & Level</span><span style="color:#7dd3fc;">How it works →</span></div>
-        <div class="stat-value" id="statLevel">Silver • 86%</div>
-        <div class="progress-track"><div class="progress-fill" id="trustBar" style="width:86%"></div></div>
+        <div class="stat-value" id="statLevel">Bronze • 0%</div>
+        <div class="progress-track"><div class="progress-fill" id="trustBar" style="width:0%"></div></div>
       </a>
     </section>
 
@@ -248,7 +248,7 @@
         <div class="card">
           <h2>
             <span>Daily Streak Bonus</span>
-            <span class="pill green" id="streakBadge">6 / 7 Days</span>
+            <span class="pill green" id="streakBadge">0 / 7 Days</span>
           </h2>
           <p style="font-size:0.78rem; color:var(--muted); margin-bottom:8px;">
             Complete <strong style="color:#e2e8f0;">at least 1 verified task daily</strong> (missing 1 day resets to D1):
@@ -273,9 +273,7 @@
 
         <div class="card">
           <h2>Weekly Top Earners</h2>
-          <div class="lb-row"><span>1. @rohit_tech (Gold)</span><strong style="color:var(--gold)">₹4,820</strong></div>
-          <div class="lb-row"><span>2. @priya_reels (Gold)</span><strong style="color:var(--green)">₹3,910</strong></div>
-          <div class="lb-row"><span>3. @arjun_ind (Silver)</span><strong style="color:#7dd3fc">₹2,640</strong></div>
+          <div class="empty">Leaderboard will update automatically once real tasks are completed.</div>
         </div>
 
         <div class="card">
@@ -322,8 +320,6 @@
             </select>
           </div>
         </div>
-        <label for="campTitle">Campaign Title</label>
-        <input id="campTitle" type="text" value="Test our Caption Generator & share 1 screenshot" />
         <label for="campLink">Target URL</label>
         <input id="campLink" type="text" value="https://indianvipsmm.com" />
         <label for="campInst">Verification Instructions</label>
@@ -412,15 +408,15 @@
       }[ch]));
     }
     const state = {
-      avail: 145,
+      avail: 0,
       pending: 0,
-      adWallet: 3500,
-      totalDeposits: 3500,
-      profitEarned: 875,
+      adWallet: 0,
+      totalDeposits: 0,
+      profitEarned: 0,
       paidOut: 0,
-      done: 6,
-      trust: 86,
-      streak: 6,
+      done: 0,
+      trust: 0,
+      streak: 0,
       streakClaimed: false,
       activeRegion: "All India",
       seenHashes: new Set(),
@@ -428,7 +424,7 @@
       submissions: [],
       history: [],
       disputes: [],
-      alerts: ["Bot online • Connected to @TaskMintraAdminBot (Demo)"]
+      alerts: ["Bot online • Connected to @TaskMintraAdminBot"]
     };
     let activeTaskId = null;
 
@@ -477,8 +473,12 @@
       `).join("");
       document.getElementById("streakBadge").textContent = `${state.streak} / 7 Days`;
       const btn = document.getElementById("claimStreakBtn");
-      btn.disabled = state.streakClaimed;
-      btn.textContent = state.streakClaimed ? "Day 7 Bonus Claimed ✓" : "Claim Day 7 Bonus (+₹20)";
+      btn.disabled = state.streak < 7 || state.streakClaimed;
+      btn.textContent = state.streakClaimed
+        ? "Day 7 Bonus Claimed ✓"
+        : state.streak >= 7
+          ? "Claim Day 7 Bonus (+₹20)"
+          : `Complete ${7 - state.streak} more day(s) to unlock (+₹20)`;
     }
 
     function renderTasks() {
@@ -680,7 +680,7 @@
     // Region filter bar removed per user request (India-only MVP)
 
     document.getElementById("claimStreakBtn").addEventListener("click", () => {
-      if (state.streakClaimed) return;
+      if (state.streak < 7 || state.streakClaimed) return;
       state.streakClaimed = true;
       state.streak = 7;
       state.avail += 20;
@@ -737,15 +737,15 @@
     document.getElementById("createCampBtn").addEventListener("click", () => {
       const type = document.getElementById("campType").value;
       const region = document.getElementById("campRegion").value;
-      const title = document.getElementById("campTitle").value.trim();
       const inst = document.getElementById("campInst").value.trim();
       const reward = Number(document.getElementById("campReward").value) || 0;
       const qty = Number(document.getElementById("campQty").value) || 0;
+      const title = `${qty} ${type}`;
       const featured = document.getElementById("campFeatured").checked;
       const minReward = getMinReward();
       if (reward < minReward) return showToast(`Minimum reward for ${type} is ₹${minReward} per user!`);
       const total = reward * qty * (1 + FEE_RATE) + (featured ? FEATURED_FEE : 0);
-      if (!title || reward <= 0 || qty <= 0) return showToast("Enter valid campaign details.");
+      if (reward <= 0 || qty <= 0) return showToast("Enter valid campaign details.");
       if (total > state.adWallet) return showToast("Insufficient Advertiser Wallet balance!");
       state.adWallet -= total;
       const feeEarned = reward * qty * FEE_RATE + (featured ? FEATURED_FEE : 0);
@@ -851,9 +851,19 @@
       const user = data.session.user;
       const { data: profile } = await sb
         .from("profiles")
-        .select("full_name, role")
+        .select("full_name, role, available_balance, pending_balance, ad_balance, trust_score, streak_days")
         .eq("id", user.id)
         .single();
+
+      if (profile) {
+        state.avail = Number(profile.available_balance || 0);
+        state.pending = Number(profile.pending_balance || 0);
+        state.adWallet = Number(profile.ad_balance || 0);
+        state.trust = Number(profile.trust_score ?? 75);
+        state.streak = Number(profile.streak_days || 0);
+        updateStats();
+        renderStreak();
+      }
 
       const role = (profile && profile.role) || (user.user_metadata && user.user_metadata.role) || "both";
       const displayName = (profile && profile.full_name) || (user.user_metadata && user.user_metadata.full_name) || user.email || "User";
